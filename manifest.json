@@ -1,6 +1,6 @@
 {
-  "name": "勉強時間記録",
-  "short_name": "勉強記録",
+  "name": "Studia - 勉強時間記録",
+  "short_name": "Studia",
   "description": "勉強時間を記録し、日々の学習を振り返るアプリ",
   "start_url": "./",
   "scope": "./",
