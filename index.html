@@ -1,1315 +1,204 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>勉強時間記録</title>
-  <style>
-    :root {
-      --bg-color: #0f172a;
-      --surface-color: #1e293b;
-      --surface-hover: #334155;
-      --border-color: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent-color: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-muted: rgba(56, 189, 248, 0.45);
-      --accent-text: #0f172a;
-      --success-color: #34d399;
-      --warning-color: #fbbf24;
-      --warning-bg: rgba(251, 191, 36, 0.12);
-      --danger-color: #f87171;
-      --danger-hover: #ef4444;
-      --danger-bg: rgba(248, 113, 113, 0.15);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html { background-color: var(--bg-color); }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-primary);
-      line-height: 1.5;
-      padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
-    }
-    button { font-family: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
-
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 4px 0; }
-    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
-    .today-date { font-size: 0.875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-
-    .storage-warning {
-      display: none;
-      background-color: var(--danger-bg);
-      border: 1px solid var(--danger-color);
-      color: var(--danger-color);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      margin-bottom: 16px;
-    }
-    .storage-warning.visible { display: block; }
-
-    .summary-card {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    }
-    .summary-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 2px; }
-    .summary-time { font-size: 1.75rem; font-weight: 800; color: var(--accent-color); line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .summary-sub { font-size: 0.8rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
-
-    .timer-card {
-      background-color: var(--surface-color);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
-      transition: border-color 0.2s;
-    }
-    .timer-card.is-running { border-color: var(--accent-color); }
-    .timer-card.is-paused { border-color: var(--warning-color); }
-    .timer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .timer-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
-    .timer-status-badge {
-      font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background-color: var(--bg-color); color: var(--text-secondary); border: 1px solid var(--border-color);
-    }
-    .timer-status-badge.running { background-color: rgba(56, 189, 248, 0.15); color: var(--accent-color); border-color: rgba(56, 189, 248, 0.4); }
-    .timer-status-badge.paused { background-color: rgba(251, 191, 36, 0.15); color: var(--warning-color); border-color: rgba(251, 191, 36, 0.4); }
-
-    .subject-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .subject-chips:empty { display: none; }
-    .subject-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-secondary);
-      border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      transition: all 0.15s; max-width: 100%;
-    }
-    .subject-chip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .subject-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .subject-chip.active { border-color: var(--accent-color); color: var(--text-primary); background-color: rgba(56, 189, 248, 0.12); }
-    .subject-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .timer-display-box {
-      background-color: var(--bg-color); border: 1px solid var(--border-color);
-      border-radius: var(--radius-md); padding: 20px 12px; margin: 14px 0 16px; text-align: center;
-    }
-    .timer-clock { font-size: 2.75rem; font-weight: 800; letter-spacing: 0.04em; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .timer-card.is-running .timer-clock { color: var(--accent-color); }
-    .timer-card.is-paused .timer-clock { color: var(--warning-color); }
-    .timer-active-subject { font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px; min-height: 1.25em; word-break: break-word; }
-
-    .timer-controls { display: grid; gap: 10px; }
-    .timer-controls.two-cols { grid-template-columns: 1fr 1fr; }
-    .timer-btn {
-      min-height: 52px; border-radius: var(--radius-md); font-size: 1rem; font-weight: 700;
-      cursor: pointer; border: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: background-color 0.15s, transform 0.1s, opacity 0.15s;
-    }
-    .timer-btn:active:not(:disabled) { transform: scale(0.98); }
-    .timer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .timer-btn-start { background-color: var(--accent-color); color: var(--accent-text); }
-    .timer-btn-start:active:not(:disabled) { background-color: var(--accent-hover); }
-    .timer-btn-pause { background-color: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.45); color: var(--warning-color); }
-    .timer-btn-resume { background-color: var(--accent-color); color: var(--accent-text); }
-    .timer-btn-finish { background-color: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.45); color: var(--success-color); }
-
-    .manual-section { margin-bottom: 20px; }
-    .manual-toggle-btn {
-      width: 100%; background-color: var(--surface-color); border: 1px solid var(--border-color);
-      color: var(--text-secondary); border-radius: var(--radius-md); padding: 13px 16px;
-      font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-    }
-    .manual-toggle-btn:active { background-color: var(--surface-hover); }
-    .manual-toggle-icon { transition: transform 0.2s; }
-    .manual-section.open .manual-toggle-btn { border-bottom-left-radius: 0; border-bottom-right-radius: 0; color: var(--text-primary); }
-    .manual-section.open .manual-toggle-icon { transform: rotate(180deg); }
-    .form-card {
-      display: none; background-color: var(--surface-color);
-      border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg);
-      padding: 18px 20px 20px; border: 1px solid var(--border-color); border-top: none;
-    }
-    .manual-section.open .form-card { display: block; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-
-    input[type="text"], input[type="number"] {
-      width: 100%; background-color: var(--bg-color); border: 1px solid var(--border-color);
-      border-radius: var(--radius-md); color: var(--text-primary); font-size: 16px; padding: 13px 16px;
-      outline: none; transition: border-color 0.2s;
-    }
-    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent-color); }
-    input[type="text"]:disabled { opacity: 0.65; color: var(--text-secondary); cursor: not-allowed; }
-    input::placeholder { color: #64748b; }
-
-    .minutes-input-wrapper { position: relative; display: flex; align-items: center; }
-    .minutes-input-wrapper input { padding-right: 48px; }
-    .minutes-unit { position: absolute; right: 16px; color: var(--text-secondary); font-size: 0.95rem; pointer-events: none; }
-
-    .quick-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .quick-btn {
-      background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-secondary);
-      border-radius: var(--radius-sm); min-height: 42px; padding: 8px 4px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .quick-btn:active { background-color: var(--surface-hover); color: var(--text-primary); transform: scale(0.97); }
-    .submit-btn {
-      width: 100%; background-color: var(--accent-color); color: var(--accent-text); border: none;
-      border-radius: var(--radius-md); min-height: 48px; padding: 14px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 6px;
-    }
-    .submit-btn:active { background-color: var(--accent-hover); transform: scale(0.98); }
-
-    .chart-card {
-      background-color: var(--surface-color); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 18px 14px 16px; margin-bottom: 16px;
-    }
-    .chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; padding: 0 4px; }
-    .chart-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
-    .chart-total { font-size: 0.8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-    .chart-total strong { color: var(--accent-color); font-weight: 700; }
-    .chart-body { position: relative; padding-top: 4px; }
-    .chart-grid { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
-    .chart-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-    .chart-bar-area {
-      position: relative; width: 100%; height: 120px; display: flex; flex-direction: column;
-      justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--border-color);
-    }
-    .chart-bar-area::before, .chart-bar-area::after {
-      content: ""; position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(148, 163, 184, 0.14); pointer-events: none;
-    }
-    .chart-bar-area::before { top: 24px; }
-    .chart-bar-area::after { top: 72px; }
-    .chart-value { font-size: 0.68rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; white-space: nowrap; line-height: 1.1; font-variant-numeric: tabular-nums; z-index: 1; }
-    .chart-value.is-zero { color: #475569; font-weight: 400; }
-    .chart-col.is-today .chart-value:not(.is-zero) { color: var(--accent-color); }
-    .chart-bar-stack {
-      width: 64%; max-width: 28px; min-width: 12px; border-radius: 6px 6px 0 0; overflow: hidden;
-      display: flex; flex-direction: column-reverse; transition: height 0.35s ease; z-index: 1;
-    }
-    .chart-col.is-today .chart-bar-stack { box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
-    .chart-bar-segment { width: 100%; min-height: 2px; }
-    .chart-bar-segment + .chart-bar-segment { border-bottom: 1px solid rgba(15, 23, 42, 0.45); }
-    .chart-label { display: flex; flex-direction: column; align-items: center; margin-top: 8px; line-height: 1.25; }
-    .chart-weekday { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
-    .chart-date { font-size: 0.65rem; color: #64748b; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .chart-col.is-today .chart-weekday { color: var(--accent-color); font-weight: 700; }
-    .chart-col.is-today .chart-date { color: var(--text-secondary); }
-
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; padding: 10px 4px 0; border-top: 1px solid rgba(51, 65, 85, 0.6); }
-    .chart-legend:empty { display: none; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-secondary); max-width: 100%; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
-    .legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
-
-    .analytics-card {
-      background-color: var(--surface-color); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 18px 16px; margin-bottom: 24px;
-    }
-    .analytics-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .analytics-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
-    .analytics-period-label { font-size: 0.75rem; color: var(--text-secondary); }
-    .period-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background-color: var(--bg-color); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 16px;
-    }
-    .period-tab {
-      background: transparent; border: none; color: var(--text-secondary); border-radius: var(--radius-sm);
-      padding: 8px 4px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-    }
-    .period-tab.active { background-color: var(--surface-hover); color: var(--text-primary); }
-    .analytics-summary {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding: 10px 12px; background-color: var(--bg-color); border-radius: var(--radius-md); margin-bottom: 14px;
-    }
-    .analytics-summary-label { font-size: 0.82rem; color: var(--text-secondary); }
-    .analytics-summary-value { font-size: 1.15rem; font-weight: 800; color: var(--accent-color); font-variant-numeric: tabular-nums; }
-    .subject-breakdown-list { display: flex; flex-direction: column; gap: 12px; }
-    .subject-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 5px; }
-    .subject-row-name { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); min-width: 0; }
-    .subject-row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .subject-row-time { font-size: 0.82rem; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .subject-row-time strong { color: var(--text-primary); font-weight: 700; }
-    .subject-bar-track { width: 100%; height: 8px; background-color: var(--bg-color); border-radius: 999px; overflow: hidden; }
-    .subject-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-    .analytics-empty { text-align: center; padding: 20px 10px; font-size: 0.88rem; color: var(--text-secondary); }
-
-    .history-section { margin-bottom: 24px; }
-    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
-    .history-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
-    .record-count { font-size: 0.85rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-    .date-group { margin-bottom: 20px; }
-    .date-group-title { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; padding-left: 4px; display: flex; justify-content: space-between; }
-    .record-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .record-item {
-      background-color: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md);
-      padding: 13px 12px 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .record-color-bar { width: 4px; height: 36px; border-radius: 999px; flex-shrink: 0; }
-    .record-info { flex: 1; min-width: 0; }
-    .record-subject { font-size: 1rem; font-weight: 600; color: var(--text-primary); word-break: break-word; margin-bottom: 3px; }
-    .record-meta { font-size: 0.85rem; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
-    .record-minutes { color: var(--accent-color); font-weight: 700; }
-    .delete-btn {
-      background-color: transparent; border: 1px solid transparent; color: var(--text-secondary); border-radius: var(--radius-sm);
-      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
-    .delete-btn:hover, .delete-btn:active { background-color: var(--danger-bg); color: var(--danger-color); }
-    .empty-state {
-      text-align: center; padding: 36px 20px; color: var(--text-secondary); background-color: var(--surface-color);
-      border-radius: var(--radius-lg); border: 1px dashed var(--border-color); font-size: 0.95rem;
-    }
-
-
-
-    .calendar-card { background:var(--surface-color); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:16px; margin-bottom:24px; }
-    .calendar-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
-    .calendar-title { font-size:1.05rem; font-weight:700; }
-    .calendar-nav { display:flex; align-items:center; gap:8px; }
-    .calendar-nav button { width:38px; height:38px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-color); color:var(--text-primary); font-size:1.4rem; }
-    .calendar-nav span { min-width:100px; text-align:center; font-weight:700; }
-    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
-    .calendar-weekday { text-align:center; color:var(--text-secondary); font-size:.75rem; padding:4px 0; }
-    .calendar-day { min-height:58px; border:1px solid var(--border-color); border-radius:8px; padding:5px 2px; text-align:center; background:var(--bg-color); overflow:hidden; }
-    .calendar-day.is-outside { opacity:.35; }
-    .calendar-day.is-today { border:2px solid var(--accent-color); }
-    .calendar-day.has-study { background:rgba(56,189,248,.10); }
-    .calendar-day-number { font-size:.78rem; }
-    .calendar-day-time { color:var(--accent-color); font-size:.65rem; font-weight:700; margin-top:3px; overflow-wrap:anywhere; }
-    .calendar-month-total { text-align:right; margin-top:12px; color:var(--text-secondary); font-size:.85rem; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.72); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 200;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-dialog {
-      width: 100%; max-width: 380px; background-color: var(--surface-color); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 22px 20px 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-    .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
-    .modal-message { font-size: 0.9rem; color: var(--text-secondary); word-break: break-word; margin-bottom: 18px; line-height: 1.6; white-space: pre-line; }
-    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
-    .modal-actions.two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal-btn {
-      min-height: 46px; border-radius: var(--radius-md); font-size: 0.92rem; font-weight: 700; cursor: pointer;
-      border: 1px solid transparent; padding: 10px 14px;
-    }
-    .modal-btn:active { transform: scale(0.98); }
-    .modal-btn-primary { background-color: var(--accent-color); color: var(--accent-text); }
-    .modal-btn-cancel { background-color: var(--bg-color); border-color: var(--border-color); color: var(--text-primary); }
-    .modal-btn-danger { background-color: var(--danger-bg); border-color: rgba(248, 113, 113, 0.4); color: var(--danger-color); }
-    .modal-btn-danger-solid { background-color: var(--danger-color); color: #0f172a; }
-
-    .toast {
-      position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%;
-      transform: translateX(-50%) translateY(80px); background-color: #334155; color: var(--text-primary);
-      padding: 12px 20px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); opacity: 0; transition: all 0.25s ease;
-      pointer-events: none; z-index: 300; max-width: calc(100vw - 32px); text-align: center; word-break: break-all;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    @media (max-width: 380px) {
-      .container { padding: 12px; }
-      .timer-clock { font-size: 2.35rem; }
-      .chart-grid { gap: 4px; }
-      .chart-value { font-size: 0.62rem; }
-      .chart-date { font-size: 0.6rem; }
-      .backup-actions { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>勉強時間記録</h1>
-      <div class="today-date" id="todayDateLabel"></div>
-    </header>
-
-    <div class="storage-warning" id="storageWarning" role="alert">
-      お使いのブラウザ環境ではデータ保存領域が制限されています。ページを閉じると記録が消える可能性があります。
-    </div>
-
-    <section class="summary-card" aria-label="今日の勉強時間合計">
-      <div class="summary-left">
-        <div class="summary-label">今日の合計勉強時間</div>
-        <div class="summary-time" id="todayTotalFormatted">0分</div>
-      </div>
-      <div class="summary-sub" id="todayTotalMinutes">合計 0分</div>
-    </section>
-
-    <section class="timer-card" id="timerCard" aria-label="勉強タイマー">
-      <div class="timer-header">
-        <h2 class="timer-title">勉強タイマー</h2>
-        <span class="timer-status-badge" id="timerStatusBadge">待機中</span>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="timerSubjectInput">勉強する科目</label>
-        <div class="subject-chips" id="timerSubjectChips"></div>
-        <input type="text" id="timerSubjectInput" list="subjectSuggestions" placeholder="科目を選択または入力（例：英語）" maxlength="50" autocomplete="off">
-      </div>
-      <div class="timer-display-box">
-        <div class="timer-clock" id="timerClock">00:00:00</div>
-        <div class="timer-active-subject" id="timerActiveSubject">科目を選んで開始してください</div>
-      </div>
-      <div class="timer-controls" id="timerControls"></div>
-    </section>
-
-    <section class="manual-section" id="manualSection" aria-label="手動での記録入力">
-      <button type="button" class="manual-toggle-btn" id="manualToggleBtn" aria-expanded="false">
-        <span>＋ 手動で時間を記録する</span>
-        <svg class="manual-toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
-      <div class="form-card">
-        <form id="studyForm">
-          <div class="form-group">
-            <label for="subjectInput">勉強した科目</label>
-            <input type="text" id="subjectInput" list="subjectSuggestions" placeholder="例：英語、数学、プログラミング" maxlength="50" required autocomplete="off">
-            <datalist id="subjectSuggestions"></datalist>
-          </div>
-          <div class="form-group">
-            <label for="minutesInput">勉強時間（分）</label>
-            <div class="minutes-input-wrapper">
-              <input type="number" id="minutesInput" inputmode="numeric" min="1" max="1440" placeholder="例：30" required>
-              <span class="minutes-unit">分</span>
-            </div>
-            <div class="quick-buttons">
-              <button type="button" class="quick-btn" data-add="15">+15分</button>
-              <button type="button" class="quick-btn" data-add="30">+30分</button>
-              <button type="button" class="quick-btn" data-add="45">+45分</button>
-              <button type="button" class="quick-btn" data-add="60">+60分</button>
-            </div>
-          </div>
-          <button type="submit" class="submit-btn">手動記録を保存する</button>
-        </form>
-      </div>
-    </section>
-
-    <section class="chart-card" aria-label="過去7日間の勉強時間グラフ">
-      <div class="chart-header">
-        <h2 class="chart-title">過去7日間の勉強時間</h2>
-        <div class="chart-total">週計 <strong id="weeklyTotalFormatted">0分</strong></div>
-      </div>
-      <div class="chart-body">
-        <div class="chart-grid" id="weeklyChartGrid"></div>
-        <div class="chart-legend" id="weeklyChartLegend"></div>
-      </div>
-    </section>
-
-    <section class="calendar-card" aria-label="月間勉強カレンダー">
-      <div class="calendar-header">
-        <h2 class="calendar-title">月間カレンダー</h2>
-        <div class="calendar-nav"><button type="button" id="calendarPrev" aria-label="前の月">‹</button><span id="calendarMonthLabel"></span><button type="button" id="calendarNext" aria-label="次の月">›</button></div>
-      </div>
-      <div class="calendar-grid" id="monthlyCalendarGrid"></div>
-      <div class="calendar-total" id="calendarMonthTotal"></div>
-    </section>
-
-    <section class="analytics-card" aria-label="科目別分析">
-      <div class="analytics-header">
-        <h2 class="analytics-title">科目別の勉強時間</h2>
-        <span class="analytics-period-label" id="analyticsPeriodLabel">今日</span>
-      </div>
-      <div class="period-tabs" role="tablist" aria-label="集計期間">
-        <button type="button" class="period-tab active" data-period="day" role="tab" aria-selected="true">日別</button>
-        <button type="button" class="period-tab" data-period="week" role="tab" aria-selected="false">週別</button>
-        <button type="button" class="period-tab" data-period="month" role="tab" aria-selected="false">月別</button>
-        <button type="button" class="period-tab" data-period="total" role="tab" aria-selected="false">累計</button>
-      </div>
-      <div class="analytics-summary">
-        <span class="analytics-summary-label" id="analyticsSummaryLabel">今日の合計</span>
-        <span class="analytics-summary-value" id="analyticsSummaryValue">0分</span>
-      </div>
-      <div class="subject-breakdown-list" id="subjectBreakdownList"></div>
-    </section>
-
-    <section class="history-section" aria-label="過去の記録一覧">
-      <div class="history-header">
-        <h2>記録一覧</h2>
-        <span class="record-count" id="recordCount">0件</span>
-      </div>
-      <div id="recordsContainer"></div>
-    </section>
-
-  </div>
-
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
-    <div class="modal-dialog">
-      <h3 class="modal-title" id="modalTitle"></h3>
-      <p class="modal-message" id="modalMessage"></p>
-      <div class="modal-actions" id="modalActions"></div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      const STORAGE_KEY = 'study_time_records_v1';
-      const TIMER_STORAGE_KEY = 'study_timer_state_v1';
-      const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
-      const SUBJECT_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#818cf8', '#a3e635', '#f472b6'];
-
-      const storageWarning = document.getElementById('storageWarning');
-      const todayDateLabel = document.getElementById('todayDateLabel');
-      const todayTotalFormatted = document.getElementById('todayTotalFormatted');
-      const todayTotalMinutes = document.getElementById('todayTotalMinutes');
-      const timerCard = document.getElementById('timerCard');
-      const timerStatusBadge = document.getElementById('timerStatusBadge');
-      const timerSubjectChips = document.getElementById('timerSubjectChips');
-      const timerSubjectInput = document.getElementById('timerSubjectInput');
-      const timerClock = document.getElementById('timerClock');
-      const timerActiveSubject = document.getElementById('timerActiveSubject');
-      const timerControls = document.getElementById('timerControls');
-      const manualSection = document.getElementById('manualSection');
-      const manualToggleBtn = document.getElementById('manualToggleBtn');
-      const studyForm = document.getElementById('studyForm');
-      const subjectInput = document.getElementById('subjectInput');
-      const subjectSuggestions = document.getElementById('subjectSuggestions');
-      const minutesInput = document.getElementById('minutesInput');
-      const weeklyTotalFormatted = document.getElementById('weeklyTotalFormatted');
-      const weeklyChartGrid = document.getElementById('weeklyChartGrid');
-      const weeklyChartLegend = document.getElementById('weeklyChartLegend');
-      const monthlyCalendarGrid = document.getElementById('monthlyCalendarGrid');
-      const calendarMonthLabel = document.getElementById('calendarMonthLabel');
-      const calendarMonthTotal = document.getElementById('calendarMonthTotal');
-      const calendarPrev = document.getElementById('calendarPrev');
-      const calendarNext = document.getElementById('calendarNext');
-      let calendarDisplayMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-      const analyticsPeriodLabel = document.getElementById('analyticsPeriodLabel');
-      const analyticsSummaryLabel = document.getElementById('analyticsSummaryLabel');
-      const analyticsSummaryValue = document.getElementById('analyticsSummaryValue');
-      const subjectBreakdownList = document.getElementById('subjectBreakdownList');
-      const recordsContainer = document.getElementById('recordsContainer');
-      const recordCount = document.getElementById('recordCount');
-      const confirmModal = document.getElementById('confirmModal');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalMessage = document.getElementById('modalMessage');
-      const modalActions = document.getElementById('modalActions');
-      const toastEl = document.getElementById('toast');
-
-      let toastTimer = null;
-      let timerTickInterval = null;
-      let currentPeriod = 'day';
-      let lastRenderedDateKey = '';
-      let memoryFallbackRecords = [];
-      let memoryFallbackTimer = null;
-
-      const storageAvailable = checkStorageAvailability();
-      if (!storageAvailable) {
-        storageWarning.classList.add('visible');
-      }
-
-      function checkStorageAvailability() {
-        try {
-          const testKey = '__study_records_storage_test__';
-          localStorage.setItem(testKey, '1');
-          localStorage.removeItem(testKey);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function generateRecordId() {
-        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-          return crypto.randomUUID();
-        }
-        return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      }
-
-      function sanitizeRecord(item) {
-        if (!item || typeof item !== 'object') return null;
-        const subject = typeof item.subject === 'string' ? item.subject.trim().slice(0, 50) : '';
-        if (!subject) return null;
-        const rawMinutes = Number(item.minutes);
-        if (!Number.isFinite(rawMinutes)) return null;
-        const minutes = Math.round(rawMinutes);
-        if (minutes < 1 || minutes > 10080) return null;
-        const timestamp = Number(item.timestamp);
-        if (!Number.isFinite(timestamp) || timestamp <= 0) return null;
-        const id = typeof item.id === 'string' && item.id.trim() !== ''
-          ? item.id
-          : `${timestamp}-${Math.random().toString(36).slice(2, 8)}`;
-        return { id, subject, minutes, timestamp };
-      }
-
-      function validateBackupRecordStrict(item) {
-        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
-        if (typeof item.id !== 'string' || item.id.trim() === '') return null;
-        if (typeof item.subject !== 'string') return null;
-        const subject = item.subject.trim();
-        if (subject.length === 0 || subject.length > 50) return null;
-        if (typeof item.minutes !== 'number' || !Number.isInteger(item.minutes)) return null;
-        if (item.minutes < 1 || item.minutes > 10080) return null;
-        if (typeof item.timestamp !== 'number' || !Number.isFinite(item.timestamp) || item.timestamp <= 0) return null;
-        return { id: item.id.trim(), subject, minutes: item.minutes, timestamp: item.timestamp };
-      }
-
-      function sanitizeTimerState(rawState) {
-        if (!rawState || typeof rawState !== 'object') return null;
-        const status = rawState.status === 'running' || rawState.status === 'paused' ? rawState.status : null;
-        const subject = typeof rawState.subject === 'string' ? rawState.subject.trim().slice(0, 50) : '';
-        const accumulatedMs = Number(rawState.accumulatedMs);
-        if (!status || !subject || !Number.isFinite(accumulatedMs) || accumulatedMs < 0) return null;
-        if (status === 'running') {
-          const startedAt = Number(rawState.startedAt);
-          if (!Number.isFinite(startedAt) || startedAt <= 0) return null;
-          return { status: 'running', subject, accumulatedMs, startedAt };
-        }
-        return { status: 'paused', subject, accumulatedMs, startedAt: null };
-      }
-
-      function loadRecords() {
-        if (!storageAvailable) return memoryFallbackRecords.slice();
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed.map(sanitizeRecord).filter(Boolean);
-        } catch (e) {
-          showToast('保存データの読み込みに失敗しました');
-          return [];
-        }
-      }
-
-      function saveRecords(records) {
-        const sanitized = Array.isArray(records) ? records.map(sanitizeRecord).filter(Boolean) : [];
-        if (!storageAvailable) {
-          memoryFallbackRecords = sanitized;
-          return true;
-        }
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function loadTimerState() {
-        if (!storageAvailable) return memoryFallbackTimer ? { ...memoryFallbackTimer } : null;
-        try {
-          const raw = localStorage.getItem(TIMER_STORAGE_KEY);
-          if (!raw) return null;
-          return sanitizeTimerState(JSON.parse(raw));
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function saveTimerState(state) {
-        if (!state) {
-          if (!storageAvailable) { memoryFallbackTimer = null; return true; }
-          try { localStorage.removeItem(TIMER_STORAGE_KEY); return true; } catch (e) { return false; }
-        }
-        const sanitized = sanitizeTimerState(state);
-        if (!sanitized) return false;
-        if (!storageAvailable) { memoryFallbackTimer = sanitized; return true; }
-        try { localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(sanitized)); return true; } catch (e) { return false; }
-      }
-
-      function getTimerElapsedMs(state) {
-        if (!state) return 0;
-        if (state.status === 'running' && state.startedAt) {
-          return state.accumulatedMs + Math.max(0, Date.now() - state.startedAt);
-        }
-        return state.accumulatedMs;
-      }
-
-      function formatClock(ms) {
-        const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-        const hours = Math.floor(totalSeconds / 3600);
-        const mins = Math.floor((totalSeconds % 3600) / 60);
-        const secs = totalSeconds % 60;
-        return [hours, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
-      }
-
-      function getLocalDateKey(input) {
-        const d = input instanceof Date ? input : new Date(input);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      function formatDateHeading(dateKey) {
-        const today = new Date();
-        const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-        const [year, month, day] = dateKey.split('-').map(Number);
-        const weekday = WEEKDAYS[new Date(year, month - 1, day).getDay()];
-        const formatted = `${year}年${month}月${day}日(${weekday})`;
-        if (dateKey === getLocalDateKey(today)) return `今日 - ${formatted}`;
-        if (dateKey === getLocalDateKey(yesterday)) return `昨日 - ${formatted}`;
-        return formatted;
-      }
-
-      function formatDateTime(isoOrTimestamp) {
-        const d = new Date(isoOrTimestamp);
-        if (isNaN(d.getTime())) return '不明';
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      }
-
-      function formatHoursMinutes(totalMinutes) {
-        const hours = Math.floor(totalMinutes / 60);
-        const mins = totalMinutes % 60;
-        if (hours === 0) return `${mins}分`;
-        if (mins === 0) return `${hours}時間`;
-        return `${hours}時間 ${mins}分`;
-      }
-
-      function formatTime(timestamp) {
-        const d = new Date(timestamp);
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      }
-
-      function buildSubjectColorMap(records, activeSubject) {
-        const map = {};
-        let colorIndex = 0;
-        records.slice().sort((a, b) => a.timestamp - b.timestamp).forEach(r => {
-          if (!map[r.subject]) {
-            map[r.subject] = SUBJECT_COLORS[colorIndex % SUBJECT_COLORS.length];
-            colorIndex++;
-          }
-        });
-        if (activeSubject && !map[activeSubject]) {
-          map[activeSubject] = SUBJECT_COLORS[colorIndex % SUBJECT_COLORS.length];
-        }
-        return map;
-      }
-
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
-      }
-
-      function openModal({ title, message, twoCols = false, buttons }) {
-        modalTitle.textContent = title;
-        modalMessage.textContent = message;
-        modalActions.innerHTML = '';
-        modalActions.className = twoCols ? 'modal-actions two-cols' : 'modal-actions';
-        buttons.forEach(btnConfig => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `modal-btn ${btnConfig.className || 'modal-btn-cancel'}`;
-          btn.textContent = btnConfig.label;
-          btn.addEventListener('click', () => {
-            closeModal();
-            if (typeof btnConfig.onClick === 'function') btnConfig.onClick();
-          });
-          modalActions.appendChild(btn);
-        });
-        confirmModal.classList.add('open');
-      }
-
-      function closeModal() {
-        confirmModal.classList.remove('open');
-      }
-
-      confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) closeModal();
-      });
-
-      function renderSubjectSelectors(records, colorMap, timerState) {
-        const recentSubjects = [];
-        const seen = new Set();
-        records.forEach(r => {
-          if (!seen.has(r.subject)) { seen.add(r.subject); recentSubjects.push(r.subject); }
-        });
-
-        subjectSuggestions.innerHTML = '';
-        recentSubjects.forEach(subject => {
-          const option = document.createElement('option');
-          option.value = subject;
-          subjectSuggestions.appendChild(option);
-        });
-
-        timerSubjectChips.innerHTML = '';
-        const isLocked = Boolean(timerState);
-        const currentInputVal = timerState ? timerState.subject : timerSubjectInput.value.trim();
-
-        recentSubjects.slice(0, 6).forEach(subject => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'subject-chip' + (currentInputVal === subject ? ' active' : '');
-          chip.disabled = isLocked;
-          const dot = document.createElement('span');
-          dot.className = 'subject-chip-dot';
-          dot.style.backgroundColor = colorMap[subject] || SUBJECT_COLORS[0];
-          const label = document.createElement('span');
-          label.className = 'subject-chip-label';
-          label.textContent = subject;
-          chip.appendChild(dot);
-          chip.appendChild(label);
-          chip.addEventListener('click', () => {
-            if (loadTimerState()) return;
-            timerSubjectInput.value = subject;
-            updateChipHighlight();
-          });
-          timerSubjectChips.appendChild(chip);
-        });
-      }
-
-      function updateChipHighlight() {
-        const val = timerSubjectInput.value.trim();
-        timerSubjectChips.querySelectorAll('.subject-chip').forEach(chip => {
-          const label = chip.querySelector('.subject-chip-label').textContent;
-          chip.classList.toggle('active', label === val);
-        });
-      }
-
-      timerSubjectInput.addEventListener('input', updateChipHighlight);
-
-      function renderTimerSection(records, colorMap) {
-        const timerState = loadTimerState();
-        renderSubjectSelectors(records, colorMap, timerState);
-        timerCard.classList.remove('is-running', 'is-paused');
-        timerStatusBadge.classList.remove('running', 'paused');
-
-        if (!timerState) {
-          timerStatusBadge.textContent = '待機中';
-          timerSubjectInput.disabled = false;
-          timerClock.textContent = '00:00:00';
-          timerActiveSubject.textContent = '科目を選んで開始してください';
-          timerControls.className = 'timer-controls';
-          timerControls.innerHTML = '';
-          const startBtn = document.createElement('button');
-          startBtn.type = 'button';
-          startBtn.className = 'timer-btn timer-btn-start';
-          startBtn.textContent = 'タイマーを開始する';
-          startBtn.addEventListener('click', handleTimerStart);
-          timerControls.appendChild(startBtn);
-          stopTimerTick();
-          return;
-        }
-
-        timerSubjectInput.value = timerState.subject;
-        timerSubjectInput.disabled = true;
-        timerClock.textContent = formatClock(getTimerElapsedMs(timerState));
-        timerControls.className = 'timer-controls two-cols';
-        timerControls.innerHTML = '';
-
-        if (timerState.status === 'running') {
-          timerCard.classList.add('is-running');
-          timerStatusBadge.classList.add('running');
-          timerStatusBadge.textContent = '計測中';
-          timerActiveSubject.textContent = `「${timerState.subject}」を勉強中`;
-
-          const pauseBtn = document.createElement('button');
-          pauseBtn.type = 'button';
-          pauseBtn.className = 'timer-btn timer-btn-pause';
-          pauseBtn.textContent = '一時停止';
-          pauseBtn.addEventListener('click', handleTimerPause);
-
-          const finishBtn = document.createElement('button');
-          finishBtn.type = 'button';
-          finishBtn.className = 'timer-btn timer-btn-finish';
-          finishBtn.textContent = '終了して保存';
-          finishBtn.addEventListener('click', handleTimerFinish);
-
-          timerControls.appendChild(pauseBtn);
-          timerControls.appendChild(finishBtn);
-          startTimerTick();
-        } else {
-          timerCard.classList.add('is-paused');
-          timerStatusBadge.classList.add('paused');
-          timerStatusBadge.textContent = '一時停止中';
-          timerActiveSubject.textContent = `「${timerState.subject}」を一時停止中（この時間は加算されません）`;
-
-          const resumeBtn = document.createElement('button');
-          resumeBtn.type = 'button';
-          resumeBtn.className = 'timer-btn timer-btn-resume';
-          resumeBtn.textContent = '再開する';
-          resumeBtn.addEventListener('click', handleTimerResume);
-
-          const finishBtn = document.createElement('button');
-          finishBtn.type = 'button';
-          finishBtn.className = 'timer-btn timer-btn-finish';
-          finishBtn.textContent = '終了して保存';
-          finishBtn.addEventListener('click', handleTimerFinish);
-
-          timerControls.appendChild(resumeBtn);
-          timerControls.appendChild(finishBtn);
-          stopTimerTick();
-        }
-      }
-
-      function startTimerTick() {
-        stopTimerTick();
-        timerTickInterval = setInterval(() => {
-          const state = loadTimerState();
-          if (!state || state.status !== 'running') { stopTimerTick(); return; }
-          timerClock.textContent = formatClock(getTimerElapsedMs(state));
-        }, 250);
-      }
-
-      function stopTimerTick() {
-        if (timerTickInterval !== null) { clearInterval(timerTickInterval); timerTickInterval = null; }
-      }
-
-      function handleTimerStart() {
-        if (loadTimerState()) { showToast('既に進行中のタイマーがあります'); render(); return; }
-        const subject = timerSubjectInput.value.trim();
-        if (!subject) { showToast('勉強する科目を入力または選択してください'); timerSubjectInput.focus(); return; }
-        if (!saveTimerState({ status: 'running', subject, accumulatedMs: 0, startedAt: Date.now() })) {
-          showToast('タイマー状態の保存に失敗しました');
-          return;
-        }
-        timerSubjectInput.blur();
-        render();
-        showToast(`「${subject}」の計測を開始しました`);
-      }
-
-      function handleTimerPause() {
-        const state = loadTimerState();
-        if (!state || state.status !== 'running') return;
-        if (!saveTimerState({ status: 'paused', subject: state.subject, accumulatedMs: getTimerElapsedMs(state), startedAt: null })) {
-          showToast('一時停止状態の保存に失敗しました');
-          return;
-        }
-        render();
-        showToast('タイマーを一時停止しました');
-      }
-
-      function handleTimerResume() {
-        const state = loadTimerState();
-        if (!state || state.status !== 'paused') return;
-        if (!saveTimerState({ status: 'running', subject: state.subject, accumulatedMs: state.accumulatedMs, startedAt: Date.now() })) {
-          showToast('タイマー再開状態の保存に失敗しました');
-          return;
-        }
-        render();
-        showToast('タイマーを再開しました');
-      }
-
-      function handleTimerFinish() {
-        const state = loadTimerState();
-        if (!state) return;
-        const elapsedMs = getTimerElapsedMs(state);
-        const elapsedSeconds = Math.floor(elapsedMs / 1000);
-
-        if (elapsedSeconds < 60) {
-          if (elapsedSeconds === 0) {
-            openModal({
-              title: '計測時間が0秒です',
-              message: 'まだ時間が計測されていません。タイマーをリセットしますか？',
-              twoCols: true,
-              buttons: [
-                { label: '計測を続ける', className: 'modal-btn-cancel' },
-                {
-                  label: 'リセットする',
-                  className: 'modal-btn-danger-solid',
-                  onClick: () => { saveTimerState(null); timerSubjectInput.value = ''; render(); showToast('タイマーをリセットしました'); }
-                }
-              ]
-            });
-            return;
-          }
-          openModal({
-            title: '1分未満の計測です',
-            message: `現在の経過時間は ${elapsedSeconds}秒 です。1分として記録しますか？`,
-            buttons: [
-              { label: '1分として保存する', className: 'modal-btn-primary', onClick: () => commitTimerRecord(state.subject, 1) },
-              {
-                label: '保存せずリセットする',
-                className: 'modal-btn-danger',
-                onClick: () => { saveTimerState(null); timerSubjectInput.value = ''; render(); showToast('保存せずにリセットしました'); }
-              },
-              { label: '計測を続ける', className: 'modal-btn-cancel' }
-            ]
-          });
-          return;
-        }
-        commitTimerRecord(state.subject, Math.max(1, Math.round(elapsedMs / 60000)));
-      }
-
-      function commitTimerRecord(subject, minutes) {
-        const records = loadRecords();
-        records.push({ id: generateRecordId(), subject, minutes, timestamp: Date.now() });
-        if (!saveRecords(records)) { showToast('保存に失敗しました（空き容量を確認してください）'); return; }
-        saveTimerState(null);
-        timerSubjectInput.value = '';
-        render();
-        showToast(`「${subject}」${formatHoursMinutes(minutes)}を記録しました`);
-      }
-
-      function renderWeeklyChart(records, colorMap) {
-        const dailyBySubject = {};
-        const usedSubjects = new Set();
-        records.forEach(r => {
-          const key = getLocalDateKey(r.timestamp);
-          if (!dailyBySubject[key]) dailyBySubject[key] = {};
-          dailyBySubject[key][r.subject] = (dailyBySubject[key][r.subject] || 0) + r.minutes;
-        });
-
-        const days = [];
-        const today = new Date();
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-          const key = getLocalDateKey(d);
-          const subjectsMap = dailyBySubject[key] || {};
-          const totalMinutes = Object.values(subjectsMap).reduce((sum, m) => sum + m, 0);
-          Object.keys(subjectsMap).forEach(s => usedSubjects.add(s));
-          days.push({ key, weekday: WEEKDAYS[d.getDay()], dateShort: `${d.getMonth() + 1}/${d.getDate()}`, totalMinutes, subjectsMap, isToday: i === 0 });
-        }
-
-        weeklyTotalFormatted.textContent = formatHoursMinutes(days.reduce((sum, d) => sum + d.totalMinutes, 0));
-        const maxMinutes = Math.max(...days.map(d => d.totalMinutes), 0);
-        weeklyChartGrid.innerHTML = '';
-
-        days.forEach(day => {
-          const colEl = document.createElement('div');
-          colEl.className = 'chart-col' + (day.isToday ? ' is-today' : '');
-          const barAreaEl = document.createElement('div');
-          barAreaEl.className = 'chart-bar-area';
-          const valueEl = document.createElement('div');
-          valueEl.className = 'chart-value' + (day.totalMinutes === 0 ? ' is-zero' : '');
-          valueEl.textContent = formatHoursMinutes(day.totalMinutes);
-
-          const stackEl = document.createElement('div');
-          stackEl.className = 'chart-bar-stack';
-          stackEl.style.height = `${maxMinutes > 0 && day.totalMinutes > 0 ? Math.max(8, Math.round((day.totalMinutes / maxMinutes) * 92)) : 0}px`;
-
-          if (day.totalMinutes > 0) {
-            Object.entries(day.subjectsMap).sort((a, b) => b[1] - a[1]).forEach(([subject, mins]) => {
-              const segEl = document.createElement('div');
-              segEl.className = 'chart-bar-segment';
-              segEl.style.flex = `${mins} 0 0`;
-              segEl.style.backgroundColor = colorMap[subject] || SUBJECT_COLORS[0];
-              stackEl.appendChild(segEl);
-            });
-          }
-
-          barAreaEl.appendChild(valueEl);
-          barAreaEl.appendChild(stackEl);
-          const labelEl = document.createElement('div');
-          labelEl.className = 'chart-label';
-          const weekdayEl = document.createElement('span');
-          weekdayEl.className = 'chart-weekday';
-          weekdayEl.textContent = day.weekday;
-          const dateEl = document.createElement('span');
-          dateEl.className = 'chart-date';
-          dateEl.textContent = day.dateShort;
-          labelEl.appendChild(weekdayEl);
-          labelEl.appendChild(dateEl);
-          colEl.appendChild(barAreaEl);
-          colEl.appendChild(labelEl);
-          weeklyChartGrid.appendChild(colEl);
-        });
-
-        weeklyChartLegend.innerHTML = '';
-        Array.from(usedSubjects).forEach(subject => {
-          const item = document.createElement('div');
-          item.className = 'legend-item';
-          const dot = document.createElement('span');
-          dot.className = 'legend-dot';
-          dot.style.backgroundColor = colorMap[subject] || SUBJECT_COLORS[0];
-          const name = document.createElement('span');
-          name.className = 'legend-name';
-          name.textContent = subject;
-          item.appendChild(dot);
-          item.appendChild(name);
-          weeklyChartLegend.appendChild(item);
-        });
-      }
-
-
-      function renderMonthlyCalendar(records) {
-        const year = calendarDisplayMonth.getFullYear(), month = calendarDisplayMonth.getMonth();
-        calendarMonthLabel.textContent = `${year}年${month+1}月`;
-        monthlyCalendarGrid.innerHTML = '';
-        ['日','月','火','水','木','金','土'].forEach(w => { const e=document.createElement('div'); e.className='calendar-weekday'; e.textContent=w; monthlyCalendarGrid.appendChild(e); });
-        const sums = {};
-        records.forEach(r => { const k=getLocalDateKey(r.timestamp); sums[k]=(sums[k]||0)+r.minutes; });
-        const first=new Date(year,month,1), start=new Date(year,month,1-first.getDay());
-        const todayKey=getLocalDateKey(new Date());
-        let monthTotal=0;
-        for(let i=0;i<42;i++){
-          const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), key=getLocalDateKey(d), mins=sums[key]||0;
-          if(d.getMonth()===month) monthTotal+=mins;
-          const cell=document.createElement('div'); cell.className='calendar-day'+(d.getMonth()!==month?' is-outside':'')+(key===todayKey?' is-today':'')+(mins?' has-study':'');
-          const num=document.createElement('div'); num.className='calendar-day-number'; num.textContent=d.getDate(); cell.appendChild(num);
-          if(mins){ const time=document.createElement('div'); time.className='calendar-day-time'; time.textContent=formatHoursMinutes(mins); cell.appendChild(time); cell.title=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${formatHoursMinutes(mins)}`; }
-          monthlyCalendarGrid.appendChild(cell);
-        }
-        calendarMonthTotal.textContent=`月合計：${formatHoursMinutes(monthTotal)}`;
-      }
-      calendarPrev.addEventListener('click',()=>{calendarDisplayMonth=new Date(calendarDisplayMonth.getFullYear(),calendarDisplayMonth.getMonth()-1,1);renderMonthlyCalendar(loadRecords());});
-      calendarNext.addEventListener('click',()=>{calendarDisplayMonth=new Date(calendarDisplayMonth.getFullYear(),calendarDisplayMonth.getMonth()+1,1);renderMonthlyCalendar(loadRecords());});
-
-      function renderAnalytics(records, colorMap) {
-        const now = new Date();
-        const todayKey = getLocalDateKey(now);
-        const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
-        const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
-
-        let filtered = records, periodLabel = '全期間', summaryLabel = '累計勉強時間';
-        if (currentPeriod === 'day') {
-          filtered = records.filter(r => getLocalDateKey(r.timestamp) === todayKey);
-          periodLabel = `${now.getMonth() + 1}月${now.getDate()}日`; summaryLabel = '今日の合計';
-        } else if (currentPeriod === 'week') {
-          filtered = records.filter(r => r.timestamp >= weekStart);
-          periodLabel = '過去7日間'; summaryLabel = '週間の合計';
-        } else if (currentPeriod === 'month') {
-          filtered = records.filter(r => getLocalDateKey(r.timestamp).startsWith(monthPrefix));
-          periodLabel = `${now.getFullYear()}年${now.getMonth() + 1}月`; summaryLabel = '今月の合計';
-        }
-
-        analyticsPeriodLabel.textContent = periodLabel;
-        analyticsSummaryLabel.textContent = summaryLabel;
-        const totalMinutes = filtered.reduce((sum, r) => sum + r.minutes, 0);
-        analyticsSummaryValue.textContent = formatHoursMinutes(totalMinutes);
-        subjectBreakdownList.innerHTML = '';
-
-        if (filtered.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'analytics-empty';
-          empty.textContent = 'この期間の勉強記録はありません';
-          subjectBreakdownList.appendChild(empty);
-          return;
-        }
-
-        const subjectSums = {};
-        filtered.forEach(r => { subjectSums[r.subject] = (subjectSums[r.subject] || 0) + r.minutes; });
-        Object.entries(subjectSums).sort((a, b) => b[1] - a[1]).forEach(([subject, mins]) => {
-          const percent = totalMinutes > 0 ? Math.round((mins / totalMinutes) * 100) : 0;
-          const color = colorMap[subject] || SUBJECT_COLORS[0];
-          const row = document.createElement('div');
-          const head = document.createElement('div');
-          head.className = 'subject-row-head';
-          const nameWrap = document.createElement('div');
-          nameWrap.className = 'subject-row-name';
-          const dot = document.createElement('span');
-          dot.className = 'subject-chip-dot';
-          dot.style.backgroundColor = color;
-          const nameText = document.createElement('span');
-          nameText.className = 'subject-row-text';
-          nameText.textContent = subject;
-          nameWrap.appendChild(dot);
-          nameWrap.appendChild(nameText);
-
-          const timeEl = document.createElement('div');
-          timeEl.className = 'subject-row-time';
-          const strong = document.createElement('strong');
-          strong.textContent = formatHoursMinutes(mins);
-          timeEl.appendChild(strong);
-          timeEl.appendChild(document.createTextNode(` (${percent}%)`));
-          head.appendChild(nameWrap);
-          head.appendChild(timeEl);
-
-          const track = document.createElement('div');
-          track.className = 'subject-bar-track';
-          const fill = document.createElement('div');
-          fill.className = 'subject-bar-fill';
-          fill.style.width = `${Math.max(percent, 2)}%`;
-          fill.style.backgroundColor = color;
-          track.appendChild(fill);
-          row.appendChild(head);
-          row.appendChild(track);
-          subjectBreakdownList.appendChild(row);
-        });
-      }
-
-      function render() {
-        const records = loadRecords().sort((a, b) => b.timestamp - a.timestamp);
-        const timerState = loadTimerState();
-        const colorMap = buildSubjectColorMap(records, timerState ? timerState.subject : null);
-        const now = new Date();
-        const todayKey = getLocalDateKey(now);
-        lastRenderedDateKey = todayKey;
-
-        todayDateLabel.textContent = `${now.getMonth() + 1}月${now.getDate()}日(${WEEKDAYS[now.getDay()]})`;
-        const todayTotal = records.filter(r => getLocalDateKey(r.timestamp) === todayKey).reduce((sum, r) => sum + r.minutes, 0);
-        todayTotalFormatted.textContent = formatHoursMinutes(todayTotal);
-        todayTotalMinutes.textContent = `合計 ${todayTotal}分`;
-
-        renderTimerSection(records, colorMap);
-        renderWeeklyChart(records, colorMap);
-        renderMonthlyCalendar(records);
-        renderAnalytics(records, colorMap);
-
-        recordCount.textContent = `${records.length}件`;
-        recordsContainer.innerHTML = '';
-
-        if (records.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-state';
-          empty.textContent = 'まだ記録がありません。上のタイマーまたは手動入力から記録してみましょう！';
-          recordsContainer.appendChild(empty);
-          return;
-        }
-
-        const groups = {};
-        records.forEach(record => {
-          const key = getLocalDateKey(record.timestamp);
-          if (!groups[key]) groups[key] = [];
-          groups[key].push(record);
-        });
-
-        Object.keys(groups).forEach(dateKey => {
-          const groupRecords = groups[dateKey];
-          const groupTotal = groupRecords.reduce((sum, r) => sum + r.minutes, 0);
-          const groupEl = document.createElement('div');
-          groupEl.className = 'date-group';
-          const titleEl = document.createElement('div');
-          titleEl.className = 'date-group-title';
-          const dateText = document.createElement('span');
-          dateText.textContent = formatDateHeading(dateKey);
-          const totalText = document.createElement('span');
-          totalText.textContent = `計 ${formatHoursMinutes(groupTotal)}`;
-          titleEl.appendChild(dateText);
-          titleEl.appendChild(totalText);
-          groupEl.appendChild(titleEl);
-
-          const listEl = document.createElement('ul');
-          listEl.className = 'record-list';
-          groupRecords.forEach(record => {
-            const itemEl = document.createElement('li');
-            itemEl.className = 'record-item';
-            const colorBar = document.createElement('span');
-            colorBar.className = 'record-color-bar';
-            colorBar.style.backgroundColor = colorMap[record.subject] || SUBJECT_COLORS[0];
-
-            const infoEl = document.createElement('div');
-            infoEl.className = 'record-info';
-            const subjectEl = document.createElement('div');
-            subjectEl.className = 'record-subject';
-            subjectEl.textContent = record.subject;
-            const metaEl = document.createElement('div');
-            metaEl.className = 'record-meta';
-            const minutesEl = document.createElement('span');
-            minutesEl.className = 'record-minutes';
-            minutesEl.textContent = `${record.minutes}分`;
-            const timeEl = document.createElement('span');
-            timeEl.textContent = formatTime(record.timestamp);
-            metaEl.appendChild(minutesEl);
-            metaEl.appendChild(timeEl);
-            infoEl.appendChild(subjectEl);
-            infoEl.appendChild(metaEl);
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.type = 'button';
-            deleteBtn.className = 'delete-btn';
-            deleteBtn.setAttribute('aria-label', `${record.subject}（${record.minutes}分）の記録を削除`);
-            deleteBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
-            deleteBtn.addEventListener('click', () => handleDelete(record.id, record.subject, record.minutes));
-
-            itemEl.appendChild(colorBar);
-            itemEl.appendChild(infoEl);
-            itemEl.appendChild(deleteBtn);
-            listEl.appendChild(itemEl);
-          });
-          groupEl.appendChild(listEl);
-          recordsContainer.appendChild(groupEl);
-        });
-      }
-
-      document.querySelectorAll('.period-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          currentPeriod = tab.dataset.period;
-          document.querySelectorAll('.period-tab').forEach(t => {
-            const isActive = t === tab;
-            t.classList.toggle('active', isActive);
-            t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-          });
-          const records = loadRecords();
-          const timerState = loadTimerState();
-          renderAnalytics(records, buildSubjectColorMap(records, timerState ? timerState.subject : null));
-        });
-      });
-
-      manualToggleBtn.addEventListener('click', () => {
-        const isOpen = manualSection.classList.toggle('open');
-        manualToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      });
-
-      document.querySelectorAll('.quick-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const addMinutes = parseInt(btn.dataset.add, 10);
-          const current = parseInt(minutesInput.value, 10) || 0;
-          minutesInput.value = Math.min(1440, current + addMinutes);
-        });
-      });
-
-      studyForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const subject = subjectInput.value.trim();
-        const minutes = parseInt(minutesInput.value, 10);
-        if (!subject) { showToast('科目を入力してください'); subjectInput.focus(); return; }
-        if (isNaN(minutes) || minutes <= 0 || minutes > 1440) { showToast('1〜1440分の範囲で入力してください'); minutesInput.focus(); return; }
-
-        const records = loadRecords();
-        records.push({ id: generateRecordId(), subject, minutes, timestamp: Date.now() });
-        if (!saveRecords(records)) { showToast('保存に失敗しました（空き容量を確認してください）'); return; }
-
-        studyForm.reset();
-        subjectInput.blur();
-        minutesInput.blur();
-        render();
-        showToast('記録を保存しました');
-      });
-
-      function handleDelete(id, subject, minutes) {
-        openModal({
-          title: '記録を削除しますか？',
-          message: `「${subject}（${minutes}分）」の記録を削除します。この操作は取り消せません。`,
-          twoCols: true,
-          buttons: [
-            { label: 'キャンセル', className: 'modal-btn-cancel' },
-            {
-              label: '削除する',
-              className: 'modal-btn-danger-solid',
-              onClick: () => {
-                const records = loadRecords().filter(r => r.id !== id);
-                if (!saveRecords(records)) { showToast('削除後のデータ保存に失敗しました'); return; }
-                render();
-                showToast('記録を削除しました');
-              }
-            }
-          ]
-        });
-      }
-
-      function syncOnResume() {
-        const state = loadTimerState();
-        if (state && state.status === 'running') {
-          timerClock.textContent = formatClock(getTimerElapsedMs(state));
-        }
-        if (getLocalDateKey(Date.now()) !== lastRenderedDateKey) {
-          render();
-        }
-      }
-
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) syncOnResume(); });
-      window.addEventListener('focus', syncOnResume);
-
-      render();
-    })();
-  </script>
-  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
-  <footer style="text-align:center; padding:24px 16px; font-size:13px;">
-  <a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">
-    プライバシーポリシー
-  </a>
-  </footer>
-</body>
-</html>
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1425"><title>Studia - 勉強時間記録</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./launchericon-192x192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1425;color:#f5f8ff;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;--blue:#68d8ff;--soft:#a6b7d1;--line:#2a3a53;--card:#17253b}main,nav{max-width:660px;margin:auto}main{padding:20px 16px 118px}header,.row,button,.flex{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{margin:0 3px 20px}header strong{font-size:25px;letter-spacing:-1px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header svg{width:36px;height:36px;color:var(--blue)}small,.hint,footer{color:var(--soft);font-size:13px}b,strong,h2{line-height:1.4}h2{font-size:17px;margin:0}h3{font-size:14px;color:var(--soft);margin:18px 0 8px}section,dialog{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:17px;margin-bottom:14px;color:inherit}button,input,select{font:inherit;border:0;color:inherit;border-radius:12px;background:#263954;min-width:0}button{justify-content:center;cursor:pointer;font-weight:650;padding:10px 13px;min-height:44px;font-size:14px}button:active{transform:scale(.98)}button:disabled{opacity:.55}button svg{flex:none}input,select{display:block;padding:11px;width:100%;font-size:16px;background:#0c1629;border:1px solid #405370;color-scheme:dark}input[type=color]{padding:4px;height:48px}label{display:block;color:#dce8fb;font-size:14px;margin:12px 0}label input,label select{margin-top:5px}.primary,button[aria-pressed=true]{color:#081a2e;background:var(--blue)}.link{padding:5px;background:transparent;color:var(--blue);min-height:38px}.danger{color:#ffabb6}.split,.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.split>*{flex:1}.full,.wide{width:100%}.wide{min-height:52px;font-size:16px}dialog{width:min(92vw,440px);margin:auto;max-height:90dvh;overflow:auto}dialog::backdrop{background:#030814c9}form .primary{margin-top:18px}footer{text-align:center;padding:16px}a,.accent{color:var(--blue)}.hero{background:radial-gradient(ellipse at top right,#194568,transparent 70%),linear-gradient(125deg,#182b47,#132239);border-color:#305373}.big{font-weight:750;font-size:clamp(22px,7vw,36px);letter-spacing:-1px}.ring{flex:none;width:78px;aspect-ratio:1;background:conic-gradient(var(--blue) var(--p),#ffffff1c 0);padding:7px;border-radius:50%}.ring b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#142841}.metrics{margin-top:15px;border-top:1px solid #ffffff24;padding-top:12px;display:flex;gap:10px}.metrics>*{flex:1;min-width:0;overflow-wrap:anywhere}.metrics b{display:block}details{padding:10px 0}summary{cursor:pointer}.metrics>*+*{border-left:1px solid #ffffff24;padding-left:12px}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0;padding-bottom:0}.entry div,.row>div,.flex>div{min-width:0;overflow-wrap:anywhere}.entry button{flex:none}.dot{display:inline-block;width:10px;height:10px;background:var(--c);border-radius:50%;margin-right:7px}.bar{margin:7px 0 15px;height:7px;background:#30415a;border-radius:8px;overflow:hidden}.bar i{display:block;background:var(--blue);height:100%;border-radius:8px}.segments{display:flex;gap:4px;padding:4px;background:#0e192c;border-radius:13px;margin:12px 0}.segments button{flex:1;background:transparent;color:var(--soft);min-height:36px;padding:6px 3px}.segments button.sel{background:#2a4161;color:white}.clock{font-size:clamp(36px,11vw,60px);letter-spacing:1px;text-align:center;font-weight:700;line-height:1.35}.center{text-align:center}.wrap{flex-wrap:wrap}.sub{display:flex;justify-content:space-between;width:100%;text-align:left;background:#101d31;padding:13px;margin:8px 0}.sub span:first-child{overflow-wrap:anywhere}.sub span:last-child{flex:none;color:var(--blue)}.sub small{display:block;margin-left:17px;font-weight:400}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.day{display:block;font-size:13px;min-height:64px;padding:3px 0;border-radius:10px;background:#0e1a2e}.day small,.grid small{display:block;white-space:pre-line;font-size:clamp(9px,2.65vw,12px);line-height:1.3}.day small{color:white}.day{line-height:1.3}.day small{letter-spacing:-.4px}.row h2{overflow-wrap:anywhere}.row>button{flex-shrink:0}.entry .row button{padding-inline:6px}.split{grid-template-columns:repeat(2,minmax(0,1fr))}.today{outline:2px solid #8fe7ff;outline-offset:-2px}.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow:auto;padding:8px 1px}.heat i,.level{border-radius:3px;background:#293a53}.level{height:12px;width:12px}.hist{height:108px;display:flex;align-items:end;gap:3px;border-bottom:1px solid #4a6281;background:repeating-linear-gradient(to top,transparent 0 34px,#ffffff10 35px 36px)}.hist button{min-height:0;flex:1;padding:0;background:var(--blue);border-radius:4px 4px 0 0}.stack{height:100px;display:flex;flex-direction:column-reverse;align-items:stretch;margin:6px auto;width:58%;border-radius:6px;overflow:hidden}.stack i{min-height:1px}.chartval{display:flex;flex-direction:column;justify-content:end;height:36px}nav{position:fixed;inset:auto 0 0;background:#101c30f7;border-top:1px solid var(--line);display:flex;padding:7px 6px calc(8px + env(safe-area-inset-bottom));z-index:3}nav button{flex:1;flex-direction:column;gap:4px;background:none;color:var(--soft);font-size:12px;padding:6px 0}nav button.on{color:var(--blue);background:#1a354d}#toast{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);border-radius:16px;padding:11px 18px;background:#e0f4ff;color:#102137;z-index:10;width:max-content;max-width:92%;pointer-events:none}#toast:empty,[hidden]{display:none!important}#warning{background:#623039;padding:10px}body.focus main{max-width:540px;display:grid;align-content:center;min-height:100vh;min-height:100dvh;padding-bottom:20px}body.focus :is(header,nav,footer,.other){display:none}body.focus .clock{font-size:clamp(42px,13vw,70px)}.tag{font-size:12px;color:#84eac9;background:#153e40;border-radius:20px;padding:5px 10px}#error{color:#ffb4bd}p{margin:9px 0}.compact{padding:7px 10px;font-size:13px}button:focus-visible{outline:2px solid white}
+</style>
+<body><main>
+<header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
+<div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
+<div id="app"></div>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.1</footer>
+</main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),nav=document.querySelector('nav');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const recKey='study_time_records_v1',timerKey='study_timer_state_v1',optKey='studia_prefs_11';
+const pad=n=>String(n).padStart(2,'0'),day=(t=Date.now())=>{let d=new Date(t);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')},hm=t=>{let d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const shift=(d,n)=>{let x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return day(x)},diff=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
+const fmt=n=>n<60?n+'分':Math.floor(n/60)+'時間'+(n%60?' '+n%60+'分':''),clock=ms=>{let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':')};
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2),sum=r=>r.reduce((s,x)=>s+x.minutes,0),group=(r,key)=>{let m=new Map;for(let a of r){let k=key(a);m.set(k,(m.get(k)||0)+a.minutes)}return m};
+let today=day(),picked=today,month=today.slice(0,7),year=+today.slice(0,4),page=0,period=1,mode=0,focus=false,locked=false,notice,records,timer,pref,subjects,colors,totals;
+const palette=['#58ccff','#56dbb8','#ffbc64','#b49aff','#ff8495','#ff9858','#57dedf','#97adff'];
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{locked=true;$('warning').hidden=false;return f}}
+function load(){
+ records=read(recKey,[]);timer=read(timerKey,null);
+ pref={goals:[0,0,0],exam:'',until:'',subjects:[],plans:[],books:[],work:25,rest:5,...read(optKey,{})};
+ if(!Array.isArray(records)||!records.every(r=>r&&typeof r.subject==='string'&&Number.isInteger(r.minutes)&&r.minutes>0&&Number.isFinite(r.timestamp))){records=[];locked=true;$('warning').hidden=false}
+ if(timer){if(timer.status==='paused'&&!timer.pausedAt)timer.pausedAt=Date.now();timer.parts??=[];timer.leaves??=0;timer.pauses??=0;timer.restMs??=0;mode=timer.limit?1:0}
+}
+function write(k,v){try{if(locked)throw Error();if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch{$('warning').hidden=false;return false}}
+function toast(t){if(modal.open){$('error').textContent=t;return}$('toast').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',3200)}
+function update(p){let v={...pref,...p};if(write(optKey,v)){pref=v;return true}return false}
+function setTimer(t){if(write(timerKey,t)){timer=t;return true}return false}
+function save(r){if(write(recKey,r)){records=r;return true}return false}
+const paths=['M12 7v5l4 2M9 2h6M12 4a9 9 0 1 1-.01 0','M5 5h15v16H4V5h1M8 3v4m8-4v4M4 10h16M8 15l2 2 5-5','M4 3v18h17M9 16v-5m5 5V5m5 11V9','M4 5h16v16H4zM8 3v4m8-4v4M4 11h16M9 15h2m3 0h2','M3 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M10 4a3 3 0 1 0 .01 0M16 5q6 3 0 6m2 3q4 1 3 6'];
+const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>';
+const btn=(txt,act,v='',cls='link')=>'<button type="button" class="'+cls+'" data-a="'+act+'" data-v="'+esc(v)+'">'+txt+'</button>';
+const row=(l,r)=>'<div class="row"><div>'+l+'</div>'+r+'</div>',card=(title,right,content,cls='')=>'<section class="'+cls+'">'+row('<h2>'+title+'</h2>',right)+content+'</section>';
+const hint=t=>'<p class="hint">'+t+'</p>',tag=t=>'<span class="tag">'+t+'</span>',dot=s=>'<i class="dot" style="--c:'+colors.get(s)+'"></i>'+esc(s);
+const bar=(n,g,c='var(--blue)')=>'<div class="bar"><i style="width:'+Math.min(100,100*n/(g||1))+'%;background:'+c+'"></i></div>';
+const seg=(labels,a,v)=>'<div class="segments">'+labels.map((t,i)=>btn(t,a,i,i===v?'sel':'')).join('')+'</div>';
+const entries=(items,empty)=>items.length?items.join(''):hint(empty),entry=(l,r)=>'<div class="entry">'+row(l,r)+'</div>';
+const dateOf=r=>day(r.timestamp),on=d=>records.filter(r=>dateOf(r)===d),range=(a,b)=>records.filter(r=>dateOf(r)>=a&&dateOf(r)<=b);
+const total=d=>totals.get(d)||0,monthOf=(m,n)=>day(new Date(+m.slice(0,4),+m.slice(5)-1+n,1)).slice(0,7);
+function streak(){let n=0,d=total(today)?today:shift(today,-1);while(total(d)){n++;d=shift(d,-1)}return n}
+function daysLeft(){return pref.until?diff(pref.until,today):null}
+function exam(){let n=daysLeft();return n===null?'試験を設定':esc(pref.exam||'試験')+' · '+(n>0?'あと'+n+'日':n===0?'今日':'終了')}
+function render(){
+ today=day();totals=group(records,dateOf);
+ subjects=[...new Set([...pref.subjects.map(x=>x.name),...records.map(x=>x.subject),...pref.plans.map(x=>x.subject),...['数学','英語','国語'].filter(s=>!pref.hidden?.includes(s))])];
+ colors=new Map(subjects.map((s,i)=>[s,pref.subjects.find(x=>x.name===s)?.color||palette[i%palette.length]]));
+ let d=new Date();$('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
+ nav.innerHTML=['今日','計画','分析','履歴',...(online?['自習室']:[])].map((x,i)=>btn(icon(i)+x,'page',i,i===page?'on':'')).join('');
+ app.innerHTML=[home,plan,stats,historyView,roomView][page]();tick()
+}
+function home(){
+ let n=total(today),g=pref.goals[0],pct=g?Math.round(n/g*100):0;
+ let hero='<section class="hero other">'+row('<small>今日の勉強時間</small><div class="big">'+fmt(n)+'</div>'+btn(g?'目標 '+fmt(g)+' ›':'＋ 目標を設定','goals'),'<button class="ring" style="--p:'+Math.min(pct,100)+'%" data-a="goals"><b>'+(g?pct+'%':'目標')+'</b></button>')+
+ '<div class="metrics"><div><small>連続記録</small><b>'+streak()+'日</b></div><div><small>直近7日</small><b>'+fmt(sum(range(shift(today,-6),today)))+'</b></div></div></section>';
+ return hero+card('集中タイマー',btn(focus?'縮小する':'拡大する','focus'),timerBody())+
+ '<div class="other">'+card('科目から開始',btn('＋ 科目・色','subjects'),subjects.map(s=>btn('<span>'+dot(s)+'<small>'+fmt(sum(on(today).filter(x=>x.subject===s)))+'</small></span><span>'+(timer?(timer.subject===s?'計測対象':''):'▶')+'</span>','start',s,'sub')).join('')+btn('＋ 手動で記録','add',today,'full'))+
+ card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>')+'</div>'
+}
+function timerBody(){
+ let head=timer?'<div class="center">'+tag(timer.break?'休憩':esc(timer.subject))+'</div>':seg(['ストップウォッチ','ポモドーロ'],'mode',mode);
+ let body='<div id="clock" class="clock">00:00:00</div><div id="status" class="hint center"></div>';
+ if(!timer)return head+body+(mode?btn('集中 '+pref.work+'分 / 休憩 '+pref.rest+'分　変更','cycle','','link full'):'')+btn('科目を選んで開始','choose','','primary wide');
+ if(timer.break)return head+body+btn('次の集中を開始','next','','primary wide')+btn('休憩を終了','discard','','link full');
+ return head+body+'<div class="two">'+btn(timer.status==='running'?'一時停止':'再開','toggle','','')+btn('終了して保存','finish','','primary')+'</div>'+btn('計測を取り消す','cancel','','link full')
+}
+const elapsed=()=>timer.accumulatedMs+(timer.status==='running'?Math.max(0,Date.now()-timer.startedAt):0);
+function tick(){
+ if(today!==day()&&!modal.open){picked=day();month=picked.slice(0,7);render();return}
+ if(timer?.limit&&!timer.break&&elapsed()>=timer.limit&&!locked){finish(true);return}
+ let el=$('clock');if(!el)return;
+ let ms=timer?elapsed():0,limit=timer?.limit||(!timer&&mode?pref.work*60000:0);
+ el.textContent=clock(limit?Math.max(0,limit-ms):ms);
+ $('status').textContent=!timer?'科目を選ぶと計測を開始します':timer.break?(ms>=limit?'休憩終了 · 次の集中を始めましょう':'休憩中'):(timer.status==='paused'?'休憩 '+clock(Date.now()-(timer.pausedAt||Date.now())):'計測中')+' · 画面を離れた回数 '+timer.leaves
+}
+function start(s){
+ if(timer)return toast('進行中の計測を終了してください');
+ if(setTimer({subject:s,status:'running',startedAt:Date.now(),accumulatedMs:0,parts:[],leaves:0,pauses:0,restMs:0,limit:mode?pref.work*60000:0,id:uid()})){page=0;render()}
+}
+function toggle(){
+ if(!timer||timer.break)return;
+ let t=Date.now(),p=timer.status==='running';
+ if(setTimer(p?{...timer,parts:[...timer.parts,[timer.startedAt,t]],accumulatedMs:elapsed(),startedAt:null,status:'paused',pausedAt:t,pauses:timer.pauses+1}:{...timer,startedAt:t,status:'running',pausedAt:null,restMs:timer.restMs+t-(timer.pausedAt||t)}))render()
+}
+function finish(auto=false){
+ if(!timer||timer.break)return;
+ let now=Date.now(),ms=elapsed(),end=auto?now-(ms-timer.limit):now;
+ if(!auto&&ms<60000){if(timer.status==='running')toggle();return ask('1分未満の計測','一時停止しました。1分として保存しますか？',()=>commit(now,1,false))}
+ commit(end,Math.max(1,Math.round((auto?timer.limit:ms)/60000)),auto)
+}
+function commit(end,minutes,auto){
+ if(!timer||timer.break)return;
+ let r={id:timer.id||uid(),subject:timer.subject,minutes,timestamp:end,parts:timer.status==='running'?[...timer.parts,[timer.startedAt,end]]:timer.parts,leaves:timer.leaves,pauses:timer.pauses,restMs:timer.restMs+(timer.status==='paused'&&timer.pausedAt?end-timer.pausedAt:0)};
+ if(!records.some(x=>x.id===r.id)&&!save([...records,r])){locked=true;return}
+ if(!setTimer(auto?{break:true,status:'running',subject:r.subject,startedAt:end,accumulatedMs:0,limit:pref.rest*60000,parts:[],leaves:0,pauses:0,restMs:0}:null)){locked=true;return}
+ if(!auto)exitFocus();render();toast(auto?'集中完了。休憩に入りました':fmt(minutes)+'を保存しました')
+}
+function exitFocus(){focus=false;document.body.classList.remove('focus');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function plan(){
+ let week=shift(today,-((new Date().getDay()+6)%7)),nums=[total(today),sum(range(week,today)),sum(range(today.slice(0,7)+'-01',today))];
+ let days=daysLeft(),rate=sum(range(shift(today,-6),today))/7;
+ return card('目標と実績',btn('設定','goals'),['今日','今週（月曜から）','今月'].map((s,i)=>{let g=pref.goals[i],n=nums[i];return '<h3>'+s+'</h3>'+row(fmt(n)+(g?' / '+fmt(g):''),g?tag(Math.round(n/g*100)+'%'):'<small>目標なし</small>')+bar(n,g||Infinity)}).join(''))+
+ card('試験まで',btn('編集','goals'),'<h3 class="accent">'+exam()+'</h3>'+(days>0?hint('直近7日平均は1日 '+fmt(Math.round(rate))+'。同じペースなら試験前日までの'+days+'日間で約 '+fmt(Math.round(rate*days))+'。'):''))+
+ card('学習プラン',btn('＋ 追加','task'),hint('同じ日・科目の実績を自動集計します。')+entries([...pref.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{let n=sum(on(p.date).filter(x=>x.subject===p.subject));return entry('<small>'+p.date+'</small><br>'+dot(p.subject)+'<br>'+fmt(n)+' / '+fmt(p.minutes),btn('編集','task',p.id))+bar(n,p.minutes,colors.get(p.subject))}),'まずは今日の予定を追加しましょう。'))+
+ card('教材の進捗',btn('＋ 追加','book'),entries(pref.books.map(b=>entry(esc(b.title)+'<br><small>'+b.now+' / '+b.max+' ページ</small>',btn('更新','book',b.id))+bar(b.now,b.max,'#56dbb8')),'教材とページ数を登録できます。'))
+}
+function compare(n,b){let d=n-b;return row('<b>'+fmt(n)+'</b>',tag(d===0?'同じ':(d>0?'＋':'−')+fmt(Math.abs(d))))+hint('比較対象 '+fmt(b))}
+const heatColor=n=>['#23334c','#204f73','#176e95','#128ab1','#13a9bf','#31c2bd'][n===0?0:n<30?1:n<60?2:n<120?3:n<180?4:5];
+function stats(){
+ let week=range(shift(today,-6),today),prev=range(shift(today,-13),shift(today,-7)),mo=today.slice(0,7),pm=monthOf(mo,-1),monthly=range(mo+'-01',today),past=range(pm+'-01',shift(mo+'-01',-1)),r=[on(today),week,monthly,records][period],n=sum(r);
+ let days=Array.from({length:7},(_,i)=>shift(today,i-6)),max=Math.max(1,...days.map(total));
+ let chart='<div class="grid">'+days.map(d=>'<div><div class="chartval"><small>'+fmt(total(d)).replace(' ','\n')+'</small></div><div class="stack">'+[...group(on(d),x=>x.subject)].map(([s,m])=>'<i style="height:'+m*100/max+'%;background:'+colors.get(s)+'"></i>').join('')+'</div><small>'+d.slice(5).replace('-','/')+'</small></div>').join('')+'</div>';
+ let dist=[...group(r,x=>x.subject)].sort((a,b)=>b[1]-a[1]),hours=Array(24).fill(0),unknown=0,leaves=0,pauses=0,rest=0,best=0,measured=0;
+ for(let a of r){
+  if(!a.parts?.length){unknown+=a.minutes;continue}
+  measured++;leaves+=a.leaves||0;pauses+=a.pauses||0;rest+=a.restMs||0;
+  for(let [t,e] of a.parts){best=Math.max(best,e-t);while(t<e){let x=new Date(t),next=Math.min(e,t+3600000-x.getMinutes()*60000-x.getSeconds()*1000-x.getMilliseconds());hours[x.getHours()]+=next-t;t=next}}
+ }
+ let top=Math.max(...hours),peak=hours.indexOf(top);
+ let hg='<div class="hist">'+hours.map((v,i)=>'<button aria-label="'+i+'時 '+clock(v)+'" data-a="hour" data-v="'+i+'時台 '+clock(v)+'" style="height:'+Math.max(3,100*v/(top||1))+'%;background:'+(v?'#58ccff':'#334961')+'"></button>').join('')+'</div><div class="row hint"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>';
+ let bestDay=[...totals].sort((a,b)=>b[1]-a[1])[0],all=sum(records),rank=['入門','習慣家','探究者','研究者','達人'][[600,3000,6000,30000].filter(x=>all>=x).length];
+ let first=year+'-01-01',last=year+'-12-31',tiles='<div class="heat" aria-label="日曜始まりの年間記録">'+'<i style="visibility:hidden"></i>'.repeat(new Date(first+'T12:00').getDay());
+ for(let d=first;d<=last;d=shift(d,1))tiles+='<i data-a="pick" data-v="'+d+'" title="'+d+' '+fmt(total(d))+'" style="background:'+heatColor(total(d))+'"></i>';
+ return card('過去7日間',tag('計 '+fmt(sum(week))),chart+'<div class="flex wrap hint">'+[...group(week,x=>x.subject).keys()].map(s=>'<span>'+dot(s)+'</span>').join('')+'</div><h3>直前の7日間と比較</h3>'+compare(sum(week),sum(prev))+'<h3>今月の累計と前月全体を比較</h3>'+compare(sum(monthly),sum(past)))+
+ card('科目と集中の分析',tag(fmt(n)),seg(['今日','7日間','今月','累計'],'period',period)+entries(dist.map(([s,m])=>row(dot(s),'<small>'+fmt(m)+' · '+Math.round(100*m/n)+'%</small>')+bar(m,n,colors.get(s))),'この期間には記録がありません。')+(dist.length?hint('最多は'+esc(dist[0][0])+'。'+(dist[0][1]/n>=.7?'全体の7割以上を占めています。':'全'+dist.length+'科目を学習しました。')):'')+
+ '<h3>時間帯別の勉強時間</h3>'+hg+hint((top?'最多は'+peak+'時台。棒を押すと詳細を表示。':'新しいタイマー記録から集計します。')+'終了日基準。手入力・旧記録など開始時刻不明の '+fmt(unknown)+' は除外。')+
+ (measured?'<h3>タイマー '+measured+'件</h3>'+row('最長の連続計測',clock(best))+row('一時停止 / 合計休憩',pauses+'回 / '+clock(rest))+row('画面を離れた回数',leaves+'回')+hint('画面ロックやタブの切り替えも含みます。'):'') )+
+ card('自己ベスト',tag(rank),'<h3>累計 '+fmt(all)+'</h3>'+hint(bestDay?'最多の日は '+bestDay[0]+' · '+fmt(bestDay[1]):'まだ記録がありません。')+hint('累計10・50・100・500時間で称号が変わります。'))+
+ card('年間記録',btn('‹','year',-1)+'<b>'+year+'</b>'+btn('›','year',1),tiles+'</div>'+legend()+hint('左から1月〜12月。横にスクロールして日付をタップできます。'))
+}
+const legend=()=>'<div class="flex hint">少 '+[0,1,30,60,120,180].map(x=>'<i class="level" style="background:'+heatColor(x)+'"></i>').join('')+' 多</div>';
+function historyView(){
+ let first=month+'-01',end=shift(monthOf(month,1)+'-01',-1),grid='<div class="grid">'+[...'日月火水木金土'].map(s=>'<small>'+s+'</small>').join('')+'<span></span>'.repeat(new Date(first+'T12:00').getDay());
+ for(let d=first;d<=end;d=shift(d,1)){let m=total(d);grid+='<button class="day '+(picked===d?'today':'')+'" data-a="pick" data-v="'+d+'" style="background:'+heatColor(m)+';opacity:'+(d>today ? .5 : 1)+'">'+(d===today?'•':'')+Number(d.slice(8))+'<small>'+(m?fmt(m).replace(' ','\n'):'')+'</small></button>'}
+ let buckets=new Map();for(let r of records){let k=dateOf(r);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r)}let list=d=>entries((buckets.get(d)||[]).sort((a,b)=>b.timestamp-a.timestamp).map(r=>entry(dot(r.subject)+'<br><small>'+hm(r.timestamp)+' · '+fmt(r.minutes)+'</small>',btn('編集','edit',r.id))),'この日の記録はありません。');
+ return card('月間カレンダー',btn('今日','pick',today),row(btn('‹ 前月','month',-1),'<b>'+month.replace('-','年')+'月</b>'+btn('翌月 ›','month',1))+grid+'</div>'+hint('月合計 '+fmt(sum(range(first,end))))+legend())+
+ card(picked+' · '+fmt(total(picked)),picked<=today?btn('＋ 追加','add',picked):'',list(picked))+
+ card('全記録',tag(records.length+'件'),entries([...totals.keys()].sort().reverse().map(d=>'<details><summary>'+d+'　'+fmt(total(d))+'</summary>'+list(d)+'</details>'),'まだ記録がありません。'))
+}
+const field=(label,key,v='',type='text',attrs='')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
+const num=(l,k,v,min=1,max=1440)=>field(l,k,v,'number','required min="'+min+'" max="'+max+'"');
+const subjectField=s=>field('科目','subject',s,'text','required maxlength="50" list="choices"')+'<datalist id="choices">'+subjects.map(s=>'<option value="'+esc(s)+'"></option>').join('')+'</datalist>';
+function dialog(title,html,fn,submit='保存'){
+ modal.innerHTML=row('<h2>'+title+'</h2>',btn('閉じる','close'))+'<form>'+html+'<div id="error" role="alert"></div>'+(fn?'<button class="primary wide">'+submit+'</button>':'')+'</form>';
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(!fn)return;let d=Object.fromEntries(new FormData(e.target));for(let k in d)d[k]=d[k].trim();if(fn(d)!==false){modal.close();render()}else if(!$('error').textContent)toast('入力内容と保存設定を確認してください')};
+ if(!modal.open)modal.showModal()
+}
+function ask(title,msg,fn){dialog(title,hint(msg),fn,'確定する')}
+function editor(id,d=today){
+ let r=records.find(x=>x.id===id),time=r?hm(r.timestamp):hm(Date.now());
+ dialog(r?'記録を編集':'手動で記録',subjectField(r?.subject||'')+num('勉強時間（分）','minutes',r?.minutes||30,1,r?10080:1440)+'<div class="flex wrap">'+[15,30,45,60].map(n=>btn('+'+n+'分','plus',n,'compact')).join('')+'</div>'+field('記録日','date',r?dateOf(r):d,'date','required min="1970-01-02" max="'+today+'"')+field('記録時刻','time',time,'time','required')+(r?hint('日時や分数を変えると手動記録になり、時間帯・集中分析から外れます。')+btn('この記録を削除','delete',id,'danger'):''),x=>{
+ if(!x.subject)return false;
+ let keep=r&&x.date===dateOf(r)&&x.time===time&&+x.minutes===r.minutes;
+ let a={...(keep?r:{}),id:r?.id||uid(),subject:x.subject,minutes:+x.minutes,timestamp:keep?r.timestamp:new Date(x.date+'T'+x.time).getTime()};
+ if(a.timestamp>Date.now()){toast('未来の日時は登録できません');return false}
+ if(!save(r?records.map(o=>o.id===id?a:o):[...records,a]))return false;
+ picked=x.date;month=picked.slice(0,7)
+ })
+}
+function goals(){
+ dialog('目標と試験日',hint('目標は分単位。0で解除できます。')+['1日','1週間','1か月'].map((l,i)=>num(l+'の目標（分）','g'+i,pref.goals[i],0,[1440,10080,44640][i])).join('')+field('試験名','exam',pref.exam,'text','maxlength="40"')+field('試験日','until',pref.until,'date'),x=>update({goals:[+x.g0,+x.g1,+x.g2],exam:x.exam,until:x.until}))
+}
+function customize(s){
+ dialog(s?'科目の色':'科目を追加',field('科目名','s',s,'text','required maxlength="50" '+(s?'readonly':''))+field('表示色','c',colors.get(s)||palette[subjects.length%8],'color')+(!s?subjects.map(a=>entry(dot(a),btn('色を変更','color',a))).join(''):''),x=>!!x.s&&update({subjects:[...pref.subjects.filter(a=>a.name!==x.s),{name:x.s,color:x.c}]}))
+}
+function organize(k,id){
+ let list=pref[k],r=list.find(x=>x.id===id),book=k==='books';
+ dialog(book?'教材の進捗':'科目別の予定',(book?field('教材名','title',r?.title||'','text','required maxlength="60"')+num('完了ページ','now',r?.now||0,0,99999)+num('総ページ数','max',r?.max||100,1,99999):subjectField(r?.subject||'')+field('予定日','date',r?.date||today,'date','required')+num('目標（分）','minutes',r?.minutes||60))+(r?btn('削除','remove',k+':'+id,'danger'):''),x=>{
+ if(book&&(!x.title||+x.now>+x.max)){toast('教材名とページ数を確認してください');return false}
+ if(!book&&(!x.subject||list.some(p=>p.id!==id&&p.date===x.date&&p.subject===x.subject))){toast('同じ日・科目は1件までです。科目名を確認してください');return false}
+ let a=book?{title:x.title,now:+x.now,max:+x.max}:{subject:x.subject,date:x.date,minutes:+x.minutes};
+ return update({[k]:[...list.filter(o=>o.id!==id),{...a,id:id||uid()}]})
+ })
+}
+const online=false;
+const actions={
+ page:v=>{page=+v;render();window.scrollTo(0,0)},goals,subjects:()=>customize(''),color:customize,add:v=>editor(null,v),edit:v=>editor(v),close:()=>modal.close(),
+ plus:v=>{let f=modal.querySelector('[name=minutes]');f.value=Math.min(+f.max,+f.value+(+v))},
+ delete:id=>ask('記録を削除','この記録を削除します。元に戻せません。',()=>save(records.filter(x=>x.id!==id))),
+ remove:v=>{let [k,id]=v.split(':');ask('削除','この項目を削除しますか？',()=>update({[k]:pref[k].filter(x=>x.id!==id)}))},
+ task:v=>organize('plans',v),book:v=>organize('books',v),mode:v=>{mode=+v;render()},
+ cycle:()=>dialog('ポモドーロ',num('集中（分）','w',pref.work,1,180)+num('休憩（分）','r',pref.rest,1,60)+hint('集中時間が終わると記録を保存し、休憩に切り替えます。次の集中は手動で開始します。'),x=>update({work:+x.w,rest:+x.r})),
+ choose:()=>dialog('科目を選択',subjects.map(s=>btn(dot(s),'chosen',s,'sub')).join('')+subjectField(''),x=>{if(!x.subject)return false;start(x.subject)},'新しい科目で開始'),
+ start,chosen:s=>{modal.close();start(s)},toggle,finish:()=>finish(),
+ cancel:()=>ask('計測を取り消す','この計測は保存されません。',()=>{exitFocus();return setTimer(null)}),
+ discard:()=>{exitFocus();setTimer(null);render()},next:()=>{let s=timer.subject;if(setTimer(null))start(s)},
+ focus:()=>{if(focus)exitFocus();else{focus=true;document.body.classList.add('focus');document.documentElement.requestFullscreen?.().catch(()=>{})}render()},
+ period:v=>{period=+v;render()},hour:toast,year:v=>{year=Math.min(9999,Math.max(1970,year+(+v)));render()},
+ month:v=>{month=monthOf(month,+v);picked=month===today.slice(0,7)?today:month+'-01';render()},
+ pick:v=>{let change=page!==3;page=3;picked=v;month=v.slice(0,7);render();if(change)window.scrollTo(0,0)}
+};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)actions[b.dataset.a]?.(b.dataset.v)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&focus){exitFocus();render()}});
+document.addEventListener('visibilitychange',()=>{tick();if(document.hidden&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1})});
+window.addEventListener('storage',e=>{if([timerKey,recKey,optKey,null].includes(e.key)){modal.close();load();render()}});
+function roomView(){return ''}
+load();render();setInterval(tick,500);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!online)navigator.serviceWorker.register('./sw.js').catch(()=>toast('オフライン機能の準備に失敗しました'));
+</script></body></html>
