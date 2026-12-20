@@ -3,12 +3,35 @@
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./launchericon-192x192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1425;color:#f5f8ff;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;--blue:#68d8ff;--soft:#a6b7d1;--line:#2a3a53;--card:#17253b}main,nav{max-width:660px;margin:auto}main{padding:20px 16px 118px}header,.row,button,.flex{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{margin:0 3px 20px}header strong{font-size:25px;letter-spacing:-1px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header svg{width:36px;height:36px;color:var(--blue)}small,.hint,footer{color:var(--soft);font-size:13px}b,strong,h2{line-height:1.4}h2{font-size:17px;margin:0}h3{font-size:14px;color:var(--soft);margin:18px 0 8px}section,dialog{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:17px;margin-bottom:14px;color:inherit}button,input,select{font:inherit;border:0;color:inherit;border-radius:12px;background:#263954;min-width:0}button{justify-content:center;cursor:pointer;font-weight:650;padding:10px 13px;min-height:44px;font-size:14px}button:active{transform:scale(.98)}button:disabled{opacity:.55}button svg{flex:none}input,select{display:block;padding:11px;width:100%;font-size:16px;background:#0c1629;border:1px solid #405370;color-scheme:dark}input[type=color]{padding:4px;height:48px}label{display:block;color:#dce8fb;font-size:14px;margin:12px 0}label input,label select{margin-top:5px}.primary,button[aria-pressed=true]{color:#081a2e;background:var(--blue)}.link{padding:5px;background:transparent;color:var(--blue);min-height:38px}.danger{color:#ffabb6}.split,.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.split>*{flex:1}.full,.wide{width:100%}.wide{min-height:52px;font-size:16px}dialog{width:min(92vw,440px);margin:auto;max-height:90dvh;overflow:auto}dialog::backdrop{background:#030814c9}form .primary{margin-top:18px}footer{text-align:center;padding:16px}a,.accent{color:var(--blue)}.hero{background:radial-gradient(ellipse at top right,#194568,transparent 70%),linear-gradient(125deg,#182b47,#132239);border-color:#305373}.big{font-weight:750;font-size:clamp(22px,7vw,36px);letter-spacing:-1px}.ring{flex:none;width:78px;aspect-ratio:1;background:conic-gradient(var(--blue) var(--p),#ffffff1c 0);padding:7px;border-radius:50%}.ring b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#142841}.metrics{margin-top:15px;border-top:1px solid #ffffff24;padding-top:12px;display:flex;gap:10px}.metrics>*{flex:1;min-width:0;overflow-wrap:anywhere}.metrics b{display:block}details{padding:10px 0}summary{cursor:pointer}.metrics>*+*{border-left:1px solid #ffffff24;padding-left:12px}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0;padding-bottom:0}.entry div,.row>div,.flex>div{min-width:0;overflow-wrap:anywhere}.entry button{flex:none}.dot{display:inline-block;width:10px;height:10px;background:var(--c);border-radius:50%;margin-right:7px}.bar{margin:7px 0 15px;height:7px;background:#30415a;border-radius:8px;overflow:hidden}.bar i{display:block;background:var(--blue);height:100%;border-radius:8px}.segments{display:flex;gap:4px;padding:4px;background:#0e192c;border-radius:13px;margin:12px 0}.segments button{flex:1;background:transparent;color:var(--soft);min-height:36px;padding:6px 3px}.segments button.sel{background:#2a4161;color:white}.clock{font-size:clamp(36px,11vw,60px);letter-spacing:1px;text-align:center;font-weight:700;line-height:1.35}.center{text-align:center}.wrap{flex-wrap:wrap}.sub{display:flex;justify-content:space-between;width:100%;text-align:left;background:#101d31;padding:13px;margin:8px 0}.sub span:first-child{overflow-wrap:anywhere}.sub span:last-child{flex:none;color:var(--blue)}.sub small{display:block;margin-left:17px;font-weight:400}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.day{display:block;font-size:13px;min-height:64px;padding:3px 0;border-radius:10px;background:#0e1a2e}.day small,.grid small{display:block;white-space:pre-line;font-size:clamp(9px,2.65vw,12px);line-height:1.3}.day small{color:white}.day{line-height:1.3}.day small{letter-spacing:-.4px}.row h2{overflow-wrap:anywhere}.row>button{flex-shrink:0}.entry .row button{padding-inline:6px}.split{grid-template-columns:repeat(2,minmax(0,1fr))}.today{outline:2px solid #8fe7ff;outline-offset:-2px}.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow:auto;padding:8px 1px}.heat i,.level{border-radius:3px;background:#293a53}.level{height:12px;width:12px}.hist{height:108px;display:flex;align-items:end;gap:3px;border-bottom:1px solid #4a6281;background:repeating-linear-gradient(to top,transparent 0 34px,#ffffff10 35px 36px)}.hist button{min-height:0;flex:1;padding:0;background:var(--blue);border-radius:4px 4px 0 0}.stack{height:100px;display:flex;flex-direction:column-reverse;align-items:stretch;margin:6px auto;width:58%;border-radius:6px;overflow:hidden}.stack i{min-height:1px}.chartval{display:flex;flex-direction:column;justify-content:end;height:36px}nav{position:fixed;inset:auto 0 0;background:#101c30f7;border-top:1px solid var(--line);display:flex;padding:7px 6px calc(8px + env(safe-area-inset-bottom));z-index:3}nav button{flex:1;flex-direction:column;gap:4px;background:none;color:var(--soft);font-size:12px;padding:6px 0}nav button.on{color:var(--blue);background:#1a354d}#toast{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);border-radius:16px;padding:11px 18px;background:#e0f4ff;color:#102137;z-index:10;width:max-content;max-width:92%;pointer-events:none}#toast:empty,[hidden]{display:none!important}#warning{background:#623039;padding:10px}body.focus main{max-width:540px;display:grid;align-content:center;min-height:100vh;min-height:100dvh;padding-bottom:20px}body.focus :is(header,nav,footer,.other){display:none}body.focus .clock{font-size:clamp(42px,13vw,70px)}.tag{font-size:12px;color:#84eac9;background:#153e40;border-radius:20px;padding:5px 10px}#error{color:#ffb4bd}p{margin:9px 0}.compact{padding:7px 10px;font-size:13px}button:focus-visible{outline:2px solid white}
+body{background:#0a1121;--card:#141f34;--line:#26344c;--blue:#7ce0ed;--soft:#acbed8;font-family:system-ui,"Noto Sans CJK JP",sans-serif}
+main{padding-top:calc(14px + env(safe-area-inset-top))}header{margin-bottom:14px}header strong{font-size:24px}header svg{width:32px;height:32px}
+section{padding:14px 16px;border-radius:20px;margin-bottom:13px}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(125deg,#15284c,#21467b 60%,#7079b6);border-color:#39547c;padding:17px 18px 0}
+.sky{position:absolute;right:0;bottom:0;width:100%;height:100%;z-index:-1;stroke:none}
+.hero small{color:#d4e4fa}.big{font-size:clamp(29px,8.5vw,42px);line-height:1.4;letter-spacing:-1px}.big em{font-size:.52em;font-weight:550;font-style:normal;margin:0 4px}
+.hero .link{color:#a1f1ff;padding:0;min-height:40px;font-size:13px;text-shadow:0 1px 4px #091d38}
+.metrics{margin:6px -18px 0;background:#0d203de6;padding:12px 18px;border-top:1px solid #acd6ff22}
+.metrics small{font-size:12px}.metrics b{margin-top:2px;font-size:15px}
+.primary{background:linear-gradient(105deg,#78e5d4,#81d8ff);color:#082137}
+.clock{font-size:clamp(38px,12.8vw,64px);letter-spacing:-1px;line-height:1.24;margin:12px 0;font-weight:650}
+#status:not(:empty){margin:-5px 0 15px}
+.segments{margin:7px 0;background:#0b1528}.segments button.sel{color:#a7f3ff;background:#213b53}
+.quick{display:flex;gap:8px}.quick .primary{flex:1;gap:6px}.quick span,.sub span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick .switch{flex:none;padding-inline:12px}
+.sub{margin:0;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 2px;font-size:15px}.sub small{margin-top:2px}.sub .play{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#20354a}
+.sub .play svg{width:17px}.sub:disabled{opacity:1;cursor:default}.sub .progress{height:4px;background:#2b3c56;display:block;border-radius:4px;margin:7px 0 0 17px;width:130px;max-width:85%}.progress i{height:100%;display:block;border-radius:4px}
+.manual{margin-top:12px;background:#203049;color:#c9ddf8}
+nav{background:#101b2efc}nav button.on{background:#1c3448}
+#status,.tag,h3,.accent{overflow-wrap:anywhere}.tag{display:inline-block;max-width:100%}
+@media(max-width:360px){main{padding-inline:10px}.metrics{gap:6px}.metrics b{font-size:13px}.metrics>*+*{padding-left:7px}.quick button{font-size:14px;padding-inline:8px}.segments button{font-size:13px}}
+.quick .primary{white-space:nowrap}.quick span{min-width:0}.timerCard{scroll-margin-bottom:95px}
+.hero{container-type:inline-size}.sky{width:100%;max-width:385px;height:202px;bottom:auto;top:0}
+@media(min-width:430px){.hero{background:linear-gradient(100deg,#162a4e 38%,#21467b 72%,#7079b6)}}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.1</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.2</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -52,20 +75,48 @@ function render(){
  colors=new Map(subjects.map((s,i)=>[s,pref.subjects.find(x=>x.name===s)?.color||palette[i%palette.length]]));
  let d=new Date();$('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
  nav.innerHTML=['今日','計画','分析','履歴',...(online?['自習室']:[])].map((x,i)=>btn(icon(i)+x,'page',i,i===page?'on':'')).join('');
+ nav.querySelector(".on")?.setAttribute("aria-current","page");
  app.innerHTML=[home,plan,stats,historyView,roomView][page]();tick()
 }
+const sky=`<svg class="sky" aria-hidden="true" viewBox="0 0 360 200" preserveAspectRatio="none">
+<defs>
+<radialGradient id="halo"><stop stop-color="#ffedcc" stop-opacity=".6"/><stop offset="1" stop-color="#ffd7d8" stop-opacity="0"/></radialGradient>
+<linearGradient id="mist"><stop stop-color="#162a4e"/><stop offset="1" stop-color="#162a4e" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="293" cy="55" r="69" fill="url(#halo)"/>
+<circle cx="293" cy="55" r="21" fill="#fff3da"/>
+<path fill="#d5f3ff" d="M218 29l1 4 4 1-4 1-1 4-1-4-4-1 4-1zm109 40 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+<path stroke="#fff" stroke-width="2" d="M167 30h.1M194 59h.1M257 45h.1M337 23h.1M241 17h.1M280 16h.1M224 70h.1M198 19h.1"/>
+<path fill="#828ed1" d="M118 124l86-46 22 10 29-21 28 22 24-9 33-23 20 13v90H118z"/>
+<path fill="#b3bcf0" d="M226 88l29-21 28 22-27-11-6 5-1-5zM307 80l33-23 20 13-20-5-5 7-2-4z"/>
+<path fill="#485f9e" d="M60 132l108-52 47 25 30-10 37 8 37-18 41-6v83H60z"/>
+<path fill="#293f76" d="M0 108l124-31 91 42 49-12 29 4 67-22v81H0z"/>
+<path fill="#142b51" d="M0 96l127 4 103 35 59-13 71-20v98H0z"/>
+<path fill="url(#mist)" d="M0 0h255v200H0z"/></svg>`;
+const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>';
 function home(){
- let n=total(today),g=pref.goals[0],pct=g?Math.round(n/g*100):0;
- let hero='<section class="hero other">'+row('<small>今日の勉強時間</small><div class="big">'+fmt(n)+'</div>'+btn(g?'目標 '+fmt(g)+' ›':'＋ 目標を設定','goals'),'<button class="ring" style="--p:'+Math.min(pct,100)+'%" data-a="goals"><b>'+(g?pct+'%':'目標')+'</b></button>')+
- '<div class="metrics"><div><small>連続記録</small><b>'+streak()+'日</b></div><div><small>直近7日</small><b>'+fmt(sum(range(shift(today,-6),today)))+'</b></div></div></section>';
- return hero+card('集中タイマー',btn(focus?'縮小する':'拡大する','focus'),timerBody())+
- '<div class="other">'+card('科目から開始',btn('＋ 科目・色','subjects'),subjects.map(s=>btn('<span>'+dot(s)+'<small>'+fmt(sum(on(today).filter(x=>x.subject===s)))+'</small></span><span>'+(timer?(timer.subject===s?'計測対象':''):'▶')+'</span>','start',s,'sub')).join('')+btn('＋ 手動で記録','add',today,'full'))+
+ const n=total(today),g=pref.goals[0],progress=group(on(today),x=>x.subject);
+ const plans=new Map(pref.plans.filter(p=>p.date===today).map(p=>[p.subject,p.minutes]));
+ const pending=[...plans.keys()].filter(s=>(progress.get(s)||0)<plans.get(s));
+ const last=records.reduce((a,b)=>!a||a.timestamp<b.timestamp?b:a,null)?.subject;
+ const quick=pending[0]||last||subjects[0];
+ const goal=g?(n>=g?'目標達成 · '+fmt(g):'目標まであと '+fmt(g-n)):'＋ 目標を設定';
+ const hero='<section class="hero other">'+sky+'<small>今日の勉強時間</small><div class="big">'+fmt(n).replace(/時間|分/g,t=>'<em>'+t+'</em>')+'</div>'+btn(goal+'  ›','goals')+
+ '<div class="metrics"><div><small>連続記録</small><b>'+streak()+'日</b></div><div><small>直近7日</small><b>'+fmt(sum(range(shift(today,-6),today)))+'</b></div><div><small>目標達成率</small><b>'+(g?Math.floor(100*n/g)+'%':'未設定')+'</b></div></div></section>';
+ const list=[...new Set([...pending,...subjects])].map(s=>{
+  const m=progress.get(s)||0,t=plans.get(s);
+  const track=t?'<i class="progress"><i style="background:'+colors.get(s)+';width:'+Math.min(100,100*m/t)+'%"></i></i>':'';
+  const label='<span>'+dot(s)+'<small>'+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
+  return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play">'+play+'</span>','start',s,'sub');
+ }).join('');
+ return hero+card('集中タイマー',btn(focus?'縮小する':'拡大する','focus'),timerBody(quick),'timerCard')+
+ '<div class="other">'+card('今日の科目',btn('＋ 科目・色','subjects'),list+btn('＋ 手動で記録','add',today,'full manual'))+
  card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>')+'</div>'
 }
-function timerBody(){
+function timerBody(quick){
  let head=timer?'<div class="center">'+tag(timer.break?'休憩':esc(timer.subject))+'</div>':seg(['ストップウォッチ','ポモドーロ'],'mode',mode);
  let body='<div id="clock" class="clock">00:00:00</div><div id="status" class="hint center"></div>';
- if(!timer)return head+body+(mode?btn('集中 '+pref.work+'分 / 休憩 '+pref.rest+'分　変更','cycle','','link full'):'')+btn('科目を選んで開始','choose','','primary wide');
+ if(!timer)return head+body+(mode?btn('集中 '+pref.work+'分 / 休憩 '+pref.rest+'分　変更','cycle','','link full'):'')+(quick?'<div class="quick">'+btn(play+'<span>'+esc(quick)+'</span>で開始','start',quick,'primary wide')+btn('科目を選ぶ','choose','','switch')+'</div>':btn('科目を選んで開始','choose','','primary wide'));
  if(timer.break)return head+body+btn('次の集中を開始','next','','primary wide')+btn('休憩を終了','discard','','link full');
  return head+body+'<div class="two">'+btn(timer.status==='running'?'一時停止':'再開','toggle','','')+btn('終了して保存','finish','','primary')+'</div>'+btn('計測を取り消す','cancel','','link full')
 }
@@ -76,11 +127,11 @@ function tick(){
  let el=$('clock');if(!el)return;
  let ms=timer?elapsed():0,limit=timer?.limit||(!timer&&mode?pref.work*60000:0);
  el.textContent=clock(limit?Math.max(0,limit-ms):ms);
- $('status').textContent=!timer?'科目を選ぶと計測を開始します':timer.break?(ms>=limit?'休憩終了 · 次の集中を始めましょう':'休憩中'):(timer.status==='paused'?'休憩 '+clock(Date.now()-(timer.pausedAt||Date.now())):'計測中')+' · 画面を離れた回数 '+timer.leaves
+ $('status').textContent=!timer?'':timer.break?(ms>=limit?'休憩終了 · 次の集中を始めましょう':'休憩中'):(timer.status==='paused'?'休憩 '+clock(Date.now()-(timer.pausedAt||Date.now())):'計測中')+' · 画面を離れた回数 '+timer.leaves
 }
 function start(s){
  if(timer)return toast('進行中の計測を終了してください');
- if(setTimer({subject:s,status:'running',startedAt:Date.now(),accumulatedMs:0,parts:[],leaves:0,pauses:0,restMs:0,limit:mode?pref.work*60000:0,id:uid()})){page=0;render()}
+ if(setTimer({subject:s,status:'running',startedAt:Date.now(),accumulatedMs:0,parts:[],leaves:0,pauses:0,restMs:0,limit:mode?pref.work*60000:0,id:uid()})){page=0;render();if(!focus)document.querySelector(".timerCard").scrollIntoView({block:"nearest"})}
 }
 function toggle(){
  if(!timer||timer.break)return;
@@ -202,3 +253,4 @@ function roomView(){return ''}
 load();render();setInterval(tick,500);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!online)navigator.serviceWorker.register('./sw.js').catch(()=>toast('オフライン機能の準備に失敗しました'));
 </script></body></html>
+
