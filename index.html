@@ -69,12 +69,90 @@ nav{background:#101b2efc}nav button.on{background:#1c3448}
 .qAuto{padding:10px 0}.qAuto input{width:21px;height:21px;flex:none;accent-color:var(--blue);margin:0}
 @media(max-width:360px){.qScores{gap:9px}.qScores svg{width:15px;margin-right:3px}.qChoices{gap:5px}.qShortcut{gap:6px;padding:8px 10px}.qShortcut>svg{display:none}.qText{font-size:12px}.qTable{font-size:13px}.qForm .row small{font-size:12px}}
 @media(max-height:660px){.qField{margin-bottom:9px}.qChoices{margin:4px 0}.qChoices span{min-height:44px}.qSession{padding:6px 9px}}
+/* 1.4 · Moonlit lake */
+body{--card:#131f34;--line:#273650;--blue:#85e9dd;--soft:#b3c5db;background:radial-gradient(ellipse 560px 400px at 50% 0%,#192d4d,transparent),#090f1e;color:#f4f8ff;min-height:100dvh}
+header{margin:0 2px 14px}header strong{letter-spacing:-.8px}header svg{color:#8ef6df}header small{color:#d2def1}
+main{padding-inline:clamp(12px,4vw,18px)}
+section,dialog{border-radius:22px;box-shadow:0 6px 20px #03091720}
+section{margin-bottom:14px}
+button{touch-action:manipulation;transition:transform .12s,background-color .15s}
+button:active{transform:scale(.97)}.link{min-height:42px}
+.hero{background:linear-gradient(100deg,#132747 16%,#344d87 68%,#8a85c2);border-color:#425c85;padding-top:16px}
+.hero .sky{height:164px;width:100%;max-width:414px}
+.hero .big{font-weight:710;font-size:clamp(33px,9.4vw,44px);line-height:1.3;letter-spacing:-1.4px;text-shadow:0 2px 8px #0b214d}
+.hero .big em{font-size:.49em;margin-right:7px;letter-spacing:0}
+.hero .link{font-weight:600;color:#99ffea}
+.hero .bar{width:53%;margin:0 0 11px;height:5px;background:#ffffff2b}
+.hero .metrics{background:#10223eeb;padding-block:10px;margin-top:4px}
+.hero .metrics b{font-weight:630}
+.timerCard{background:linear-gradient(140deg,#192b46,#131f34 70%);border-color:#304463;padding-top:9px;padding-bottom:17px}
+.timerCard h2,.headingIcon{display:flex;align-items:center;gap:7px}
+.timerCard h2 svg,.headingIcon svg{color:var(--blue)}
+.timerCard .link{font-size:13px}
+.timerCard .clock{font-size:clamp(42px,13.6vw,69px);letter-spacing:-1.8px;margin:14px 0 18px;font-weight:600}
+.timerCard .two button{min-height:51px;border-radius:15px}
+.primary,.qPlan{border:0;border-radius:15px;background:linear-gradient(107deg,#80efce,#83d9fc);color:#09273b;box-shadow:0 4px 18px #65e3d114}
+.quick .switch{background:#273b56;border-radius:15px}
+.segments{gap:3px;padding:4px;background:#0a1427;border-radius:15px}.segments button{min-height:40px;font-size:13px;border-radius:11px}
+.segments button.sel{background:#253e58;color:#b8ffef}
+#app .qTabs .segments{margin-block:0 12px}
+.qShortcut{background:#132839;border-color:#254451}
+.sub .play{color:var(--c);background:#23364d}
+.sub .play svg{color:var(--c)}
+.sub span:first-child{white-space:normal}
+.qSuggest{padding:17px;background:linear-gradient(145deg,#193452,#151f36 80%);border-color:#395474}
+.qSuggest .tag{background:transparent;color:#c1d4ee;padding:0;flex:none}
+.qAdvice{padding-top:14px}.qAdvice+.qAdvice{margin-top:19px;padding-top:19px}
+.qAdvice>small{font-size:15px;font-weight:650;color:#f1f6ff}
+.qAdvice strong{font-size:26px;letter-spacing:-.7px;color:#95f4de}
+.qAdvice p{font-size:14px;margin:7px 0;line-height:1.7}.qAdvice .hint{font-size:13px}
+details>summary{color:#b9d9f3;font-size:14px;padding:5px 0}
+.qAdvice details,.fold{padding:0}.qAdvice summary{font-size:13px;color:#b0cadd}
+.fold{margin-bottom:14px}.fold>summary{padding:12px;text-align:center;background:#16243a;border-radius:14px;font-weight:600}
+.fold[open]>summary{margin-bottom:10px}
+.qPlan{min-height:46px;margin-top:9px}
+.qFilter{gap:8px}.qFilter select{border-color:#314966;background:#142238}
+.qField{margin-bottom:15px}.qChoices input:focus-visible+span{outline-offset:0}
+.qSession{line-height:1.4}
+.qAuto{min-height:46px;margin-bottom:0}
+.agenda{display:flex;flex-direction:column;gap:10px}
+.agenda .bar{margin-bottom:0}.agenda .row>div:last-child{display:flex;align-items:center;gap:6px;flex:none}
+.agenda .compact{background:#204454;color:#a5ffed}
+.manualBtn{background:#233c55;color:#bce7ff;font-size:13px;border-radius:12px;padding:8px 11px}
+.tools{display:flex;align-items:center;gap:8px}
+.tools .link{justify-content:center;padding:7px}
+nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#101b2ff7;backdrop-filter:blur(18px);border-radius:21px 21px 0 0;border:1px solid #31425c;box-shadow:0 -6px 24px #060e2040}
+nav button{gap:2px;padding-block:7px}nav button.on{background:#193749;color:#93ffe2}
+nav svg{width:22px;height:22px}
+body.focus .timerCard{margin:0}body.focus .clock{letter-spacing:-1px}
+@media(max-width:370px){section{padding-inline:13px}.qSuggest{padding:14px}.qSuggest h2{font-size:16px;gap:5px}.qSuggest .tag{font-size:12px}.hero{padding-inline:16px}.hero .metrics{margin-inline:-16px;padding-inline:15px}.tools{gap:4px}.manualBtn{padding-inline:8px}}
+@media(min-width:446px){.hero{background:#132747}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+.hero .sky{width:400px;max-width:none}
+@media(max-width:380px){.hero .sky{width:355px;height:146px}}
+.hero .metrics{position:relative}
+.hero .link{background:#1127468c;padding-inline:8px;margin:2px 0 6px;min-height:38px}
+.qAdvice>small .qCount{font-size:12px;font-weight:400;float:right;color:var(--soft)}
+.agenda .row>div:first-child{min-width:0}
+.qSuggest>.row{flex-wrap:wrap;gap:4px 8px}
+.qSuggest>.row h2{line-height:1.55}
+.qSuggest>.row .tag{font-size:13px}
+.timerCard .danger{color:#ecadbe}
+.hero .bar i{background:linear-gradient(to right,#78e6cf,#9ae6ff)}
+.hero .metrics{margin-top:0}
+#app .sub .play{color:var(--blue)}
+#app .segments .sel{color:#b7fff0;background:#254159}
+.agenda details{padding-block:0}.agenda .entry{padding-block:7px}
+.planGoal{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.planGoal button{flex:auto}
+.qAdvice summary{min-height:40px;padding-top:8px}
+.qAdvice .qPlan{margin-top:2px}
+@media(max-width:355px){.hero .metrics b{font-size:12px}.qSuggest>.row h2{font-size:15px}.qSuggest>.row .tag{font-size:12px}.hero .big{font-size:31px}}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.3</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.4</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -106,7 +184,7 @@ const btn=(txt,act,v='',cls='link')=>'<button type="button" class="'+cls+'" data
 const row=(l,r)=>'<div class="row"><div>'+l+'</div>'+r+'</div>',card=(title,right,content,cls='')=>'<section class="'+cls+'">'+row('<h2>'+title+'</h2>',right)+content+'</section>';
 const hint=t=>'<p class="hint">'+t+'</p>',tag=t=>'<span class="tag">'+t+'</span>',dot=s=>'<i class="dot" style="--c:'+colors.get(s)+'"></i>'+esc(s);
 const bar=(n,g,c='var(--blue)')=>'<div class="bar"><i style="width:'+Math.min(100,100*n/(g||1))+'%;background:'+c+'"></i></div>';
-const seg=(labels,a,v)=>'<div class="segments">'+labels.map((t,i)=>btn(t,a,i,i===v?'sel':'')).join('')+'</div>';
+const seg=(labels,a,v)=>'<div class="segments">'+labels.map((t,i)=>btn(t,a,i,i===v?'sel':'').replace('<button ','<button aria-pressed="'+(i===v)+'" ')).join('')+'</div>';
 const entries=(items,empty)=>items.length?items.join(''):hint(empty),entry=(l,r)=>'<div class="entry">'+row(l,r)+'</div>';
 const dateOf=r=>day(r.timestamp),on=d=>records.filter(r=>dateOf(r)===d),range=(a,b)=>records.filter(r=>dateOf(r)>=a&&dateOf(r)<=b);
 const total=d=>totals.get(d)||0,monthOf=(m,n)=>day(new Date(+m.slice(0,4),+m.slice(5)-1+n,1)).slice(0,7);
@@ -122,21 +200,27 @@ function render(){
  nav.querySelector(".on")?.setAttribute("aria-current","page");
  app.innerHTML=[home,plan,analysis,historyView,roomView][page]();tick()
 }
-const sky=`<svg class="sky" aria-hidden="true" viewBox="0 0 360 200" preserveAspectRatio="none">
+const sky=`<svg class="sky" aria-hidden="true" viewBox="0 0 400 164" preserveAspectRatio="none">
 <defs>
-<radialGradient id="halo"><stop stop-color="#ffedcc" stop-opacity=".6"/><stop offset="1" stop-color="#ffd7d8" stop-opacity="0"/></radialGradient>
-<linearGradient id="mist"><stop stop-color="#162a4e"/><stop offset="1" stop-color="#162a4e" stop-opacity="0"/></linearGradient>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#293e81"/><stop offset=".46" stop-color="#716fba"/><stop offset=".75" stop-color="#ffa7aa"/><stop offset="1" stop-color="#547ab3"/></linearGradient>
+ <linearGradient id="haze"><stop stop-color="#132747"/><stop offset=".32" stop-color="#132747" stop-opacity=".94"/><stop offset=".8" stop-color="#132747" stop-opacity="0"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffcaaa" stop-opacity=".85"/><stop offset="1" stop-color="#ffe2bd" stop-opacity="0"/></radialGradient>
+ <path id="fir" d="M0 0l-4 11h2l-5 9h3l-6 10h8v6h4v-6h8L4 20h3l-5-9h2z"/>
 </defs>
-<circle cx="293" cy="55" r="69" fill="url(#halo)"/>
-<circle cx="293" cy="55" r="21" fill="#fff3da"/>
-<path fill="#d5f3ff" d="M218 29l1 4 4 1-4 1-1 4-1-4-4-1 4-1zm109 40 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
-<path stroke="#fff" stroke-width="2" d="M167 30h.1M194 59h.1M257 45h.1M337 23h.1M241 17h.1M280 16h.1M224 70h.1M198 19h.1"/>
-<path fill="#828ed1" d="M118 124l86-46 22 10 29-21 28 22 24-9 33-23 20 13v90H118z"/>
-<path fill="#b3bcf0" d="M226 88l29-21 28 22-27-11-6 5-1-5zM307 80l33-23 20 13-20-5-5 7-2-4z"/>
-<path fill="#485f9e" d="M60 132l108-52 47 25 30-10 37 8 37-18 41-6v83H60z"/>
-<path fill="#293f76" d="M0 108l124-31 91 42 49-12 29 4 67-22v81H0z"/>
-<path fill="#142b51" d="M0 96l127 4 103 35 59-13 71-20v98H0z"/>
-<path fill="url(#mist)" d="M0 0h255v200H0z"/></svg>`;
+<rect width="400" height="164" fill="url(#dusk)"/>
+<circle cx="322" cy="49" r="69" fill="url(#glow)"/><circle cx="322" cy="49" r="21" fill="#fff3d8"/>
+<path stroke="#fff7ed" stroke-width="2.2" d="M197 32h.1M229 52h.1M260 16h.1M288 40h.1M365 22h.1M387 48h.1M283 66h.1M315 12h.1M248 33h.1M215 12h.1M372 64h.1"/>
+<path fill="#fff" d="M266 41l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM354 33l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+<path d="M207 46l41-30-33 27z" fill="#cce2ff" opacity=".8"/>
+<path fill="#716da8" d="M0 111l175-49 35 22 34-21 7 4 18-12 44 33 35-22 8 3 28-19 16 12v79H0z"/>
+<path fill="#d2bbe3" d="M250 68l19-13 30 23-28-14-4 5-2-7zM356 69l28-19 16 12-17-6-6 9-1-4z"/>
+<path fill="#48548f" d="M0 84l183-27 78 42 28-16 31 13 80-31v56H0z"/>
+<path fill="#283f74" d="M0 75l152-29 84 44 43 10 34 10 87-30v41H0z"/>
+<path fill="#7994c9" d="M209 111h191v53H209z"/>
+<path stroke="#ffdfc0" opacity=".85" stroke-width="1.6" d="M311 113h22m-29 4h22m-10 4h23m-29 4h17m-13 5h9"/>
+<path fill="#152d51" d="M0 100l160-32 58 30 77 20-51 4 68 17 88-41v66H0z"/>
+<g fill="#102442"><path d="M400 101l-102 36H181v27h219z"/><use href="#fir" transform="translate(383 55) scale(1.65)"/><use href="#fir" transform="translate(363 82) scale(.95)"/><use href="#fir" transform="translate(397 67) scale(1.5)"/><use href="#fir" transform="translate(351 94) scale(.68)"/><use href="#fir" transform="translate(230 83) scale(.8)"/><use href="#fir" transform="translate(248 91) scale(.65)"/></g>
+<rect width="400" height="164" fill="url(#haze)"/></svg>`;
 const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>';
 function home(){
  const n=total(today),g=pref.goals[0],progress=group(on(today),x=>x.subject);
@@ -145,24 +229,24 @@ function home(){
  const last=records.reduce((a,b)=>!a||a.timestamp<b.timestamp?b:a,null)?.subject;
  const quick=pending[0]||last||subjects[0];
  const goal=g?(n>=g?'目標達成 · '+fmt(g):'目標まであと '+fmt(g-n)):'＋ 目標を設定';
- const hero='<section class="hero other">'+sky+'<small>今日の勉強時間</small><div class="big">'+fmt(n).replace(/時間|分/g,t=>'<em>'+t+'</em>')+'</div>'+btn(goal+'  ›','goals')+
+ const hero='<section class="hero other">'+sky+'<small>今日の勉強時間</small><div class="big">'+fmt(n).replace(/時間|分/g,t=>'<em>'+t+'</em>')+'</div>'+btn(goal+'  ›','goals')+(g?bar(n,g):'')+
  '<div class="metrics"><div><small>連続記録</small><b>'+streak()+'日</b></div><div><small>直近7日</small><b>'+fmt(sum(range(shift(today,-6),today)))+'</b></div><div><small>目標達成率</small><b>'+(g?Math.floor(100*n/g)+'%':'未設定')+'</b></div></div></section>';
  const list=[...new Set([...pending,...subjects])].map(s=>{
   const m=progress.get(s)||0,t=plans.get(s)?.minutes,slot=knownSlot(plans.get(s)?.slot);
   const track=t?'<i class="progress"><i style="background:'+colors.get(s)+';width:'+Math.min(100,100*m/t)+'%"></i></i>':'';
   const label='<span>'+dot(s)+'<small>'+(slot?slot+' · ':'')+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
-  return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play">'+play+'</span>','start',s,'sub');
+  return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play" style="--c:'+colors.get(s)+'">'+play+'</span>','start',s,'sub');
  }).join('');
- return hero+card('集中タイマー',btn(focus?'縮小する':'拡大する','focus'),timerBody(quick),'timerCard')+
- '<div class="other">'+homeReview()+card('今日の科目',btn('＋ 科目・色','subjects'),list+btn('＋ 手動で記録','add',today,'full manual'))+
- card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>')+'</div>'
+ return hero+card(icon(0)+'タイマー','<div class="tools">'+(!timer&&!focus?btn('＋ 手動で記録','add',today,'manualBtn'):'')+btn(focus?'戻る':'拡大','focus')+'</div>',timerBody(quick),'timerCard')+
+ '<div class="other">'+homeReview()+card('今日の科目',btn('科目を管理','subjects'),list+(timer?btn('＋ 手動で記録','add',today,'full manual'):''))+
+ (pref.until?card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>'):'')+'</div>'
 }
 function timerBody(quick){
- let head=timer?'<div class="center">'+tag(timer.break?'休憩':esc(timer.subject))+'</div>':seg(['ストップウォッチ','ポモドーロ'],'mode',mode);
+ let head=timer?'<div class="center">'+tag(timer.break?'休憩':esc(timer.subject))+'</div>':seg(['時間を測る','ポモドーロ'],'mode',mode);
  let body='<div id="clock" class="clock">00:00:00</div><div id="status" class="hint center"></div>';
- if(!timer)return head+body+(mode?btn('集中 '+pref.work+'分 / 休憩 '+pref.rest+'分　変更','cycle','','link full'):'')+(quick?'<div class="quick">'+btn(play+'<span>'+esc(quick)+'</span>で開始','start',quick,'primary wide')+btn('科目を選ぶ','choose','','switch')+'</div>':btn('科目を選んで開始','choose','','primary wide'));
+ if(!timer)return head+body+(mode?btn('集中 '+pref.work+'分 / 休憩 '+pref.rest+'分　変更','cycle','','link full'):'')+(quick?'<div class="quick">'+btn(play+'<span>'+esc(quick)+'</span>で開始','start',quick,'primary wide')+btn('別の科目','choose','','switch')+'</div>':btn('科目を選んで開始','choose','','primary wide'));
  if(timer.break)return head+body+btn('次の集中を開始','next','','primary wide')+btn('休憩を終了','discard','','link full');
- return head+body+'<div class="two">'+btn(timer.status==='running'?'一時停止':'再開','toggle','','')+btn('終了して保存','finish','','primary')+'</div>'+btn('計測を取り消す','cancel','','link full')
+ return head+body+'<div class="two">'+btn(timer.status==='running'?'一時停止':'再開','toggle','','')+btn('終了して保存','finish','','primary')+'</div>'+btn('計測を取り消す','cancel','','link full danger')
 }
 const elapsed=()=>timer.accumulatedMs+(timer.status==='running'?Math.max(0,Date.now()-timer.startedAt):0);
 function tick(){
@@ -199,12 +283,31 @@ function commit(end,minutes,auto){
  else if(!modal.open)toast(auto?'集中完了。休憩に入りました':fmt(minutes)+'を保存しました')
 }
 function exitFocus(){focus=false;document.body.classList.remove('focus');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function readableDate(date,relative=true){
+ const d=new Date(date+'T12:00');
+ const when=relative?(date===today?'今日 · ':date===shift(today,1)?'明日 · ':''):'';
+ return when+(date.slice(0,4)!==today.slice(0,4)?d.getFullYear()+'年':'')+(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
+}
+function agenda(){
+ const all=[...pref.plans].sort((a,b)=>a.date.localeCompare(b.date));
+ const current=all.filter(p=>p.date>=today),past=all.filter(p=>p.date<today).reverse();
+ function item(p){
+  const n=sum(on(p.date).filter(r=>r.subject===p.subject));
+  const stamp=readableDate(p.date)+(knownSlot(p.slot)?' · '+p.slot:'');
+  const run=p.date===today&&!timer?btn('開始','start',p.subject,'compact'):'';
+  const caption=p.date>today?'目標 '+fmt(p.minutes):fmt(n)+' / '+fmt(p.minutes)+(n>=p.minutes?' ✓':'');
+  return '<div class="entry"><small>'+stamp+'</small>'+row('<b>'+dot(p.subject)+'</b><br><small>'+caption+'</small>','<div>'+run+btn('編集','task',p.id)+'</div>')+
+    (p.date<=today?bar(n,p.minutes,colors.get(p.subject)):'')+'</div>';
+ }
+ return card('学習プラン',btn('＋ 予定を追加','task'),'<div class="agenda">'+
+  entries(current.map(item),'今日以降の予定はありません。')+
+  (past.length?'<details><summary>過去の予定（'+past.length+'件）</summary>'+past.map(item).join('')+'</details>':'')+'</div>');
+}
 function plan(){
  let week=shift(today,-((new Date().getDay()+6)%7)),nums=[total(today),sum(range(week,today)),sum(range(today.slice(0,7)+'-01',today))];
  let days=daysLeft(),rate=sum(range(shift(today,-6),today))/7;
- return card('目標と実績',btn('設定','goals'),['今日','今週（月曜から）','今月'].map((s,i)=>{let g=pref.goals[i],n=nums[i];return '<h3>'+s+'</h3>'+row(fmt(n)+(g?' / '+fmt(g):''),g?tag(Math.round(n/g*100)+'%'):'<small>目標なし</small>')+bar(n,g||Infinity)}).join(''))+
+ return agenda()+card('目標と実績',btn('設定','goals'),['今日','今週（月曜から）','今月'].map((s,i)=>{let g=pref.goals[i],n=nums[i];return '<h3>'+s+'</h3>'+row(fmt(n)+(g?' / '+fmt(g):''),g?tag(Math.round(n/g*100)+'%'):'<small>目標なし</small>')+bar(n,g||Infinity)}).join(''))+
  card('試験まで',btn('編集','goals'),'<h3 class="accent">'+exam()+'</h3>'+(days>0?hint('直近7日平均は1日 '+fmt(Math.round(rate))+'。同じペースなら試験前日までの'+days+'日間で約 '+fmt(Math.round(rate*days))+'。'):''))+
- card('学習プラン',btn('＋ 追加','task'),hint('同じ日・科目の実績を自動集計します。')+entries([...pref.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{let n=sum(on(p.date).filter(x=>x.subject===p.subject));return entry('<small>'+p.date+(knownSlot(p.slot)?' · '+p.slot:'')+'</small><br>'+dot(p.subject)+'<br>'+fmt(n)+' / '+fmt(p.minutes),btn('編集','task',p.id))+bar(n,p.minutes,colors.get(p.subject))}),'まずは今日の予定を追加しましょう。'))+
  card('教材の進捗',btn('＋ 追加','book'),entries(pref.books.map(b=>entry(esc(b.title)+'<br><small>'+b.now+' / '+b.max+' ページ</small>',btn('更新','book',b.id))+bar(b.now,b.max,'#56dbb8')),'教材とページ数を登録できます。'))
 }
 function compare(n,b){let d=n-b;return row('<b>'+fmt(n)+'</b>',tag(d===0?'同じ':(d>0?'＋':'−')+fmt(Math.abs(d))))+hint('比較対象 '+fmt(b))}
@@ -219,7 +322,7 @@ const qualityIcon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+
 const spark=qualityIcon('M10 3q.8 8.2 8 9-7.2.8-8 9-.8-8.2-8-9 7.2-.8 8-9ZM19 2v6m-3-3h6');
 const validScores=q=>scales.every(({key})=>Number.isInteger(q?.[key])&&q[key]>=1&&q[key]<=5);
 const rated=r=>validScores(r?.reflection);
-const showDate=r=>dateOf(r).slice(5).replace('-','/')+' '+hm(r.timestamp);
+const showDate=r=>readableDate(dateOf(r),false)+' '+hm(r.timestamp);
 const findRecord=id=>records.find(r=>String(r.id)===String(id));
 const newest=(a,b)=>b.timestamp-a.timestamp;
 const lastOf=rs=>rs.reduce((a,r)=>!a||r.timestamp>=a.timestamp?r:a,null);
@@ -285,7 +388,7 @@ function openQuality(s){
 function homeReview(){
  if(timer&&!timer.break)return '';
  const latest=lastOf(records);
- if(!latest)return '<div class="qShortcut">'+spark+'<div><b>学習の振り返り</b><small>勉強後の評価から、次の学び方を提案</small></div>'+btn('分析へ','quality')+'</div>';
+ if(!latest)return '<div class="qShortcut">'+spark+'<div><b>学習の振り返り</b><small>勉強後に3項目をタップして評価</small></div>'+btn('使い方','quality')+'</div>';
  const status=rated(latest)?scoreText(latest):showDate(latest)+' · '+fmt(latest.minutes);
  return '<div class="qShortcut">'+spark+'<div><b>'+esc(latest.subject)+'の振り返り</b><small>'+status+'</small></div>'+
     (rated(latest)?btn('提案を見る','quality',latest.subject):btn('評価する','review',latest.id))+'</div>';
@@ -338,7 +441,7 @@ function recommend(rs){
  if(last.minutes<5&&!when&&!suggestLength){
   minutes=5;
   why.push('前回は'+fmt(last.minutes)+'の記録です。');
-  tip=q.fatigue>=4?'休んでから、余裕があれば短い復習を一つ試そう。':'まずは前回の内容を一つだけ思い出してみよう。';
+  tip=q.fatigue>=4?'休んでから、余裕があれば短い復習を一つ試そう。':'前回の内容を一つだけ思い出してみよう。';
  }else if(q.fatigue>=4){
   minutes=Math.max(1,Math.min(30,Math.floor(last.minutes*0.75)));
   why.push('前回は'+fmt(last.minutes)+'で疲労度が'+q.fatigue+'/5でした。');
@@ -389,12 +492,12 @@ function suggestionCard(rs){
  const plans=[...bySubject.values()].map(items=>{
   const rec=recommend(items);
   const exists=pref.plans.some(p=>p.date===tomorrow&&p.subject===rec.subject);
-  return '<div class="qAdvice"><small>'+dot(rec.subject)+'　評価 '+items.length+'件</small>'+
+  return '<div class="qAdvice"><small>'+dot(rec.subject)+'<span class="qCount">評価 '+items.length+'件</span></small>'+
    '<strong>'+(rec.slot?rec.slot+'に':'まずは')+fmt(rec.minutes)+'</strong><p>'+rec.tip+'</p>'+
-   '<p class="hint">'+rec.why.join(' ')+'</p>'+
+   '<details><summary>この提案の理由</summary><p class="hint">'+rec.why.join(' ')+'</p></details>'+
    btn(exists?'明日の予定を確認':'＋ 明日の計画に追加','suggestPlan',rec.subject,'full qPlan')+'</div>';
  }).join('');
- return card(spark+'明日のおすすめ',tag(tomorrow.slice(5).replace('-','/')),plans,'qSuggest');
+ return card(spark+'明日のおすすめ',tag(readableDate(tomorrow,false)),plans,'qSuggest');
 }
 function scoreOverview(rows){
  return '<div class="qScores">'+scales.map(s=>{
@@ -434,7 +537,7 @@ function qualityReport(){
  let content='';
  if(rows.length){
   content=suggestionCard(rows)+card('自己評価の平均',tag(rows.length+'件'),scoreOverview(rows))+
-   weeklyQuality(rows)+card('学び方を比べる','',
+   '<details class="fold"><summary>前週との比較・時間帯別の分析を見る</summary>'+weeklyQuality(rows)+card('学び方を比べる','',
     '<h3>開始した時間帯別</h3>'+bandTable(bands(rows,timeLabels,startBand))+
     hint('タイマーのみ。午前は5時、午後は12時、夕方は17時、夜は20時、深夜は0時から。')+
     '<h3>1回の勉強時間別</h3>'+bandTable(bands(rows,lengthLabels,lengthBand))+
@@ -442,16 +545,16 @@ function qualityReport(){
     '<details><summary>提案の根拠と集計方法</summary>'+
      hint('評価のある記録を1件ずつ同じ重みで平均します。期間は記録日が基準です。全科目では直近の評価済み記録から最大2科目を提案します。')+
      hint('同じ科目で各区分に2日以上・3件以上の評価があり、平均に0.5点以上の差があるときに比較します。開始時間帯は集中度、勉強の長さは理解度を使います。')+
-     hint('比較できないときは前回の評価を参考にします。疲れが強いときは短めにし、深夜の開始は提案しません。時間は最長90分で、計画に追加するときに調整できます。点数は自己評価で、学力や因果関係を示すものではありません。')+'</details>');
+     hint('比較できないときは前回の評価を参考にします。疲れが強いときは短めにし、深夜の開始は提案しません。時間は最長90分で、計画に追加するときに調整できます。点数は自己評価で、学力や因果関係を示すものではありません。')+'</details>')+'</details>';
  }else{
-  content=card('学習の振り返り',tag('評価 0件'),'<p>'+(available.length?'この期間にはまだ評価がありません。':'集中度・理解度・疲労度を記録すると、次の勉強方法を提案します。')+'</p>'+
-   (missing?'':available.length?btn('全期間で見る','allQuality','','full'):btn('今日の画面へ','page',0,'full'))+hint('評価は任意です。以前の記録も「履歴」から評価できます。'));
+  content=card('学習の振り返り',tag('評価 0件'),'<p>'+(available.length?'この期間にはまだ評価がありません。':'タイマーを終了して保存したら、集中度・理解度・疲労度を選びます。次に試す勉強方法がここに表示されます。')+'</p>'+
+   (missing?'':available.length?btn('全期間で見る','allQuality','','full'):btn('タイマーを開く','page',0,'primary full'))+hint('評価は任意です。以前の記録も「履歴」から評価できます。'));
  }
  const recent=(missing?[missing]:[]).concat(rows.slice(0,3));
  if(recent.length)content+=card('振り返りの記録',btn('履歴へ','page',3),recent.map(r=>
    '<div class="entry">'+row(dot(r.subject)+'<br><small>'+showDate(r)+' · '+fmt(r.minutes)+'</small>',btn(rated(r)?'再評価':'評価する','review',r.id,'compact'))+
     (rated(r)?'<small class="qText">'+scoreText(r)+'</small>':'')+'</div>').join(''));
- return filters+content+'<label class="qAuto"><input type="checkbox" id="qAuto"'+(pref.autoReview!==false?' checked':'')+'>記録後に振り返りを開く</label>'+
+ return (available.length?filters:'')+content+'<label class="qAuto"><input type="checkbox" id="qAuto"'+(pref.autoReview!==false?' checked':'')+'>記録後に振り返りを開く</label>'+
   hint('自己評価と分析はこの端末内だけで扱います。');
 }
 function analysis(){
@@ -497,8 +600,8 @@ function historyView(){
  for(let d=first;d<=end;d=shift(d,1)){let m=total(d);grid+='<button class="day '+(picked===d?'today':'')+'" data-a="pick" data-v="'+d+'" style="background:'+heatColor(m)+';opacity:'+(d>today ? .5 : 1)+'">'+(d===today?'•':'')+Number(d.slice(8))+'<small>'+(m?fmt(m).replace(' ','\n'):'')+'</small></button>'}
  let buckets=new Map();for(let r of records){let k=dateOf(r);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r)}let list=d=>entries((buckets.get(d)||[]).sort(newest).map(historyRecord),'この日の記録はありません。');
  return card('月間カレンダー',btn('今日','pick',today),row(btn('‹ 前月','month',-1),'<b>'+month.replace('-','年')+'月</b>'+btn('翌月 ›','month',1))+grid+'</div>'+hint('月合計 '+fmt(sum(range(first,end))))+legend())+
- card(picked+' · '+fmt(total(picked)),picked<=today?btn('＋ 追加','add',picked):'',list(picked))+
- card('全記録',tag(records.length+'件'),entries([...totals.keys()].sort().reverse().map(d=>'<details><summary>'+d+'　'+fmt(total(d))+'</summary>'+list(d)+'</details>'),'まだ記録がありません。'))
+ card(readableDate(picked,false)+' · '+fmt(total(picked)),picked<=today?btn('＋ 追加','add',picked):'',list(picked))+
+ card('全記録',tag(records.length+'件'),entries([...totals.keys()].sort().reverse().map(d=>'<details><summary>'+readableDate(d,false)+'　'+fmt(total(d))+'</summary>'+list(d)+'</details>'),'まだ記録がありません。'))
 }
 const field=(label,key,v='',type='text',attrs='')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const num=(l,k,v,min=1,max=1440)=>field(l,k,v,'number','required min="'+min+'" max="'+max+'"');
@@ -533,7 +636,9 @@ function organize(k,id,defaults={}){
  if(book&&(!x.title||+x.now>+x.max)){toast('教材名とページ数を確認してください');return false}
  if(!book&&(!x.subject||list.some(p=>p.id!==id&&p.date===x.date&&p.subject===x.subject))){toast('同じ日・科目は1件までです。科目名を確認してください');return false}
  let a=book?{title:x.title,now:+x.now,max:+x.max}:{subject:x.subject,date:x.date,minutes:+x.minutes,slot:knownSlot(x.slot)};
- return update({[k]:[...list.filter(o=>o.id!==id),{...a,id:id||uid()}]})
+ const ok=update({[k]:[...list.filter(o=>o.id!==id),{...a,id:id||uid()}]});
+ if(ok&&!book)queueMicrotask(()=>toast(readableDate(a.date,false)+'の予定を保存しました'));
+ return ok
  })
 }
 const online=false;
