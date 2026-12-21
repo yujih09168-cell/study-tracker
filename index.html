@@ -26,12 +26,55 @@ nav{background:#101b2efc}nav button.on{background:#1c3448}
 .quick .primary{white-space:nowrap}.quick span{min-width:0}.timerCard{scroll-margin-bottom:95px}
 .hero{container-type:inline-size}.sky{width:100%;max-width:385px;height:202px;bottom:auto;top:0}
 @media(min-width:430px){.hero{background:linear-gradient(100deg,#162a4e 38%,#21467b 72%,#7079b6)}}
+/* Self-assessment */
+.qShortcut,.qActions,.qAuto,.qSession,.qFilter,.qSuggest h2{display:flex;align-items:center;gap:9px}
+.qShortcut{background:linear-gradient(104deg,#132840,#182640);border:1px solid #29415c;margin:0 0 13px;border-radius:17px;padding:10px 13px}
+.qShortcut div{flex:1;min-width:0}
+.qShortcut b,.qSession,.qAdvice,.qText,.qShortcut small{overflow-wrap:anywhere}
+.qShortcut small{display:block;font-size:12px;line-height:1.55}
+.qShortcut svg,.qSuggest h2 svg{color:var(--blue);flex:none}
+.qShortcut .link{flex:none;min-height:44px;padding-inline:3px}
+.qActions{gap:4px;flex:none}.qActions button{min-height:42px}.qText{display:block;margin-top:5px}
+.qSession{flex-wrap:wrap;background:#0e1b2f;padding:10px 12px;margin:8px 0 12px;border-radius:12px;gap:5px}
+.qSession small{margin-left:auto;color:var(--blue)}
+.qSession .dot{flex:none;margin-right:0}
+.qField{border:0;margin:0 0 14px;padding:0;min-width:0}
+.qField legend{display:flex;align-items:center;padding:0;gap:7px;font-weight:650}
+.qField svg,.qScores svg{width:18px;height:18px;color:var(--tone)}
+.qChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:7px 0 3px}
+.qChoices label{margin:0;position:relative;cursor:pointer}
+.qChoices input{position:absolute;inset:0;margin:0;opacity:0;height:100%;width:100%;cursor:pointer}
+.qChoices span{display:grid;place-items:center;min-height:46px;background:#203149;border-radius:12px;font-weight:650;font-size:17px;border:1px solid #354a67}
+.qChoices input:checked+span{background:var(--tone);color:#0b1b2c;border-color:var(--tone)}
+.qChoices input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+.qForm .primary{margin-top:2px}.qForm #error:not(:empty){margin:5px 0}
+.qForm .danger{color:#ffb6bd;margin:0 0 10px}
+.qTabs .segments{background:#131f33;margin:0 0 14px}.qTabs button{min-height:42px}.qTabs .sel{box-shadow:inset 0 0 0 1px #40607d}
+.qFilter{margin-bottom:12px}.qFilter select{padding:9px;font-size:14px;height:44px;background:#15233b;color:#e2ecff;border-radius:12px}
+.qFilter select:last-child{width:115px;flex:none}
+.qSuggest{background:radial-gradient(ellipse at 100% 0%,#18485c,transparent 68%),linear-gradient(130deg,#192f4c,#17233a);border-color:#30516a}
+.qSuggest .tag{background:#152d46;color:#b8f5ee}
+.qAdvice{padding:12px 0 1px}.qAdvice+.qAdvice{border-top:1px solid #ffffff26;margin-top:15px}
+.qAdvice>small{color:#c4d9ee}.qAdvice strong{display:block;font-size:23px;letter-spacing:-.4px;margin:5px 0;color:#9cf5e6}
+.qAdvice p{margin:5px 0}.qAdvice .hint{color:#bed0e7}
+.qPlan{margin-top:12px;background:#ffffff0d;border:1px solid #77cfdf66;color:#acfcf0}
+.qScores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 14px}
+.qScores small{color:var(--tone);vertical-align:middle}.qScores svg{vertical-align:middle;margin-right:5px}
+.qScores b{display:block;font-size:26px;letter-spacing:-1px;margin:3px 0 5px}.qScores b:after{content:' / 5';font-size:12px;letter-spacing:0;color:var(--soft);font-weight:500}
+.qTrack{height:5px;border-radius:9px;background:#304159;overflow:hidden}.qTrack i{height:100%;background:var(--tone);display:block;border-radius:9px}
+.qTable{border-collapse:collapse;width:100%;font-size:14px;margin:9px 0;line-height:1.4}
+.qTable th,.qTable td{padding:9px 0 9px 4px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
+.qTable th:first-child{text-align:left;padding-left:0}.qTable thead th{color:var(--soft);font-size:12px}
+.qTable tbody tr:last-child>*{border-bottom:none}
+.qAuto{padding:10px 0}.qAuto input{width:21px;height:21px;flex:none;accent-color:var(--blue);margin:0}
+@media(max-width:360px){.qScores{gap:9px}.qScores svg{width:15px;margin-right:3px}.qChoices{gap:5px}.qShortcut{gap:6px;padding:8px 10px}.qShortcut>svg{display:none}.qText{font-size:12px}.qTable{font-size:13px}.qForm .row small{font-size:12px}}
+@media(max-height:660px){.qField{margin-bottom:9px}.qChoices{margin:4px 0}.qChoices span{min-height:44px}.qSession{padding:6px 9px}}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.2</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 1.3</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -49,6 +92,7 @@ function load(){
  records=read(recKey,[]);timer=read(timerKey,null);
  pref={goals:[0,0,0],exam:'',until:'',subjects:[],plans:[],books:[],work:25,rest:5,...read(optKey,{})};
  if(!Array.isArray(records)||!records.every(r=>r&&typeof r.subject==='string'&&Number.isInteger(r.minutes)&&r.minutes>0&&Number.isFinite(r.timestamp))){records=[];locked=true;$('warning').hidden=false}
+ if(!locked)records=records.map((r,i)=>r.id==null?{...r,id:'legacy-'+r.timestamp+'-'+i}:r);
  if(timer){if(timer.status==='paused'&&!timer.pausedAt)timer.pausedAt=Date.now();timer.parts??=[];timer.leaves??=0;timer.pauses??=0;timer.restMs??=0;mode=timer.limit?1:0}
 }
 function write(k,v){try{if(locked)throw Error();if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch{$('warning').hidden=false;return false}}
@@ -76,7 +120,7 @@ function render(){
  let d=new Date();$('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
  nav.innerHTML=['今日','計画','分析','履歴',...(online?['自習室']:[])].map((x,i)=>btn(icon(i)+x,'page',i,i===page?'on':'')).join('');
  nav.querySelector(".on")?.setAttribute("aria-current","page");
- app.innerHTML=[home,plan,stats,historyView,roomView][page]();tick()
+ app.innerHTML=[home,plan,analysis,historyView,roomView][page]();tick()
 }
 const sky=`<svg class="sky" aria-hidden="true" viewBox="0 0 360 200" preserveAspectRatio="none">
 <defs>
@@ -96,21 +140,21 @@ const sky=`<svg class="sky" aria-hidden="true" viewBox="0 0 360 200" preserveAsp
 const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>';
 function home(){
  const n=total(today),g=pref.goals[0],progress=group(on(today),x=>x.subject);
- const plans=new Map(pref.plans.filter(p=>p.date===today).map(p=>[p.subject,p.minutes]));
- const pending=[...plans.keys()].filter(s=>(progress.get(s)||0)<plans.get(s));
+ const plans=new Map(pref.plans.filter(p=>p.date===today).map(p=>[p.subject,p]));
+ const pending=[...plans.keys()].filter(s=>(progress.get(s)||0)<plans.get(s).minutes);
  const last=records.reduce((a,b)=>!a||a.timestamp<b.timestamp?b:a,null)?.subject;
  const quick=pending[0]||last||subjects[0];
  const goal=g?(n>=g?'目標達成 · '+fmt(g):'目標まであと '+fmt(g-n)):'＋ 目標を設定';
  const hero='<section class="hero other">'+sky+'<small>今日の勉強時間</small><div class="big">'+fmt(n).replace(/時間|分/g,t=>'<em>'+t+'</em>')+'</div>'+btn(goal+'  ›','goals')+
  '<div class="metrics"><div><small>連続記録</small><b>'+streak()+'日</b></div><div><small>直近7日</small><b>'+fmt(sum(range(shift(today,-6),today)))+'</b></div><div><small>目標達成率</small><b>'+(g?Math.floor(100*n/g)+'%':'未設定')+'</b></div></div></section>';
  const list=[...new Set([...pending,...subjects])].map(s=>{
-  const m=progress.get(s)||0,t=plans.get(s);
+  const m=progress.get(s)||0,t=plans.get(s)?.minutes,slot=knownSlot(plans.get(s)?.slot);
   const track=t?'<i class="progress"><i style="background:'+colors.get(s)+';width:'+Math.min(100,100*m/t)+'%"></i></i>':'';
-  const label='<span>'+dot(s)+'<small>'+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
+  const label='<span>'+dot(s)+'<small>'+(slot?slot+' · ':'')+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
   return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play">'+play+'</span>','start',s,'sub');
  }).join('');
  return hero+card('集中タイマー',btn(focus?'縮小する':'拡大する','focus'),timerBody(quick),'timerCard')+
- '<div class="other">'+card('今日の科目',btn('＋ 科目・色','subjects'),list+btn('＋ 手動で記録','add',today,'full manual'))+
+ '<div class="other">'+homeReview()+card('今日の科目',btn('＋ 科目・色','subjects'),list+btn('＋ 手動で記録','add',today,'full manual'))+
  card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>')+'</div>'
 }
 function timerBody(quick){
@@ -146,10 +190,13 @@ function finish(auto=false){
 }
 function commit(end,minutes,auto){
  if(!timer||timer.break)return;
- let r={id:timer.id||uid(),subject:timer.subject,minutes,timestamp:end,parts:timer.status==='running'?[...timer.parts,[timer.startedAt,end]]:timer.parts,leaves:timer.leaves,pauses:timer.pauses,restMs:timer.restMs+(timer.status==='paused'&&timer.pausedAt?end-timer.pausedAt:0)};
+ let r={id:timer.id||uid(),subject:timer.subject,minutes,timestamp:end,parts:timer.status==='running'?[...timer.parts,[timer.startedAt,end]]:timer.parts,leaves:timer.leaves,pauses:timer.pauses,restMs:timer.restMs+(timer.status==='paused'&&timer.pausedAt?Math.max(0,end-timer.pausedAt):0)};
  if(!records.some(x=>x.id===r.id)&&!save([...records,r])){locked=true;return}
  if(!setTimer(auto?{break:true,status:'running',subject:r.subject,startedAt:end,accumulatedMs:0,limit:pref.rest*60000,parts:[],leaves:0,pauses:0,restMs:0}:null)){locked=true;return}
- if(!auto)exitFocus();render();toast(auto?'集中完了。休憩に入りました':fmt(minutes)+'を保存しました')
+ if(!auto)exitFocus();
+ render();
+ if(pref.autoReview!==false)scheduleReview(r);
+ else if(!modal.open)toast(auto?'集中完了。休憩に入りました':fmt(minutes)+'を保存しました')
 }
 function exitFocus(){focus=false;document.body.classList.remove('focus');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function plan(){
@@ -157,11 +204,271 @@ function plan(){
  let days=daysLeft(),rate=sum(range(shift(today,-6),today))/7;
  return card('目標と実績',btn('設定','goals'),['今日','今週（月曜から）','今月'].map((s,i)=>{let g=pref.goals[i],n=nums[i];return '<h3>'+s+'</h3>'+row(fmt(n)+(g?' / '+fmt(g):''),g?tag(Math.round(n/g*100)+'%'):'<small>目標なし</small>')+bar(n,g||Infinity)}).join(''))+
  card('試験まで',btn('編集','goals'),'<h3 class="accent">'+exam()+'</h3>'+(days>0?hint('直近7日平均は1日 '+fmt(Math.round(rate))+'。同じペースなら試験前日までの'+days+'日間で約 '+fmt(Math.round(rate*days))+'。'):''))+
- card('学習プラン',btn('＋ 追加','task'),hint('同じ日・科目の実績を自動集計します。')+entries([...pref.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{let n=sum(on(p.date).filter(x=>x.subject===p.subject));return entry('<small>'+p.date+'</small><br>'+dot(p.subject)+'<br>'+fmt(n)+' / '+fmt(p.minutes),btn('編集','task',p.id))+bar(n,p.minutes,colors.get(p.subject))}),'まずは今日の予定を追加しましょう。'))+
+ card('学習プラン',btn('＋ 追加','task'),hint('同じ日・科目の実績を自動集計します。')+entries([...pref.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{let n=sum(on(p.date).filter(x=>x.subject===p.subject));return entry('<small>'+p.date+(knownSlot(p.slot)?' · '+p.slot:'')+'</small><br>'+dot(p.subject)+'<br>'+fmt(n)+' / '+fmt(p.minutes),btn('編集','task',p.id))+bar(n,p.minutes,colors.get(p.subject))}),'まずは今日の予定を追加しましょう。'))+
  card('教材の進捗',btn('＋ 追加','book'),entries(pref.books.map(b=>entry(esc(b.title)+'<br><small>'+b.now+' / '+b.max+' ページ</small>',btn('更新','book',b.id))+bar(b.now,b.max,'#56dbb8')),'教材とページ数を登録できます。'))
 }
 function compare(n,b){let d=n-b;return row('<b>'+fmt(n)+'</b>',tag(d===0?'同じ':(d>0?'＋':'−')+fmt(Math.abs(d))))+hint('比較対象 '+fmt(b))}
 const heatColor=n=>['#23334c','#204f73','#176e95','#128ab1','#13a9bf','#31c2bd'][n===0?0:n<30?1:n<60?2:n<120?3:n<180?4:5];
+// Studia 1.3. The time record is saved first. Self-ratings are optional.
+const scales=[
+ {key:'focus',label:'集中度',lo:'気が散った',hi:'集中できた',color:'#75e4d7',path:'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 1-.01 0M12 10a2 2 0 1 1-.01 0'},
+ {key:'understanding',label:'理解度',lo:'難しかった',hi:'理解できた',color:'#bda7ff',path:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'},
+ {key:'fatigue',label:'疲労度',lo:'疲れなし',hi:'とても疲れた',color:'#ffbe80',path:'M4 6h13q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2zM22 10v4M6 10v4'}
+];
+const qualityIcon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+const spark=qualityIcon('M10 3q.8 8.2 8 9-7.2.8-8 9-.8-8.2-8-9 7.2-.8 8-9ZM19 2v6m-3-3h6');
+const validScores=q=>scales.every(({key})=>Number.isInteger(q?.[key])&&q[key]>=1&&q[key]<=5);
+const rated=r=>validScores(r?.reflection);
+const showDate=r=>dateOf(r).slice(5).replace('-','/')+' '+hm(r.timestamp);
+const findRecord=id=>records.find(r=>String(r.id)===String(id));
+const newest=(a,b)=>b.timestamp-a.timestamp;
+const lastOf=rs=>rs.reduce((a,r)=>!a||r.timestamp>=a.timestamp?r:a,null);
+let analysisView=0,qualitySubject='',pendingReview=null;
+function scheduleReview(r){
+ if(pref.autoReview===false||rated(r))return;
+ pendingReview=r.id;
+ queueMicrotask(offerReview);
+}
+function offerReview(){
+ if(pendingReview==null||modal.open||document.hidden)return;
+ if(pref.autoReview===false){pendingReview=null;return}
+ const r=findRecord(pendingReview);
+ pendingReview=null;
+ if(r&&!rated(r))review(r.id,true);
+}
+function storeScores(id,q){
+ const r=findRecord(id);
+ if(!r||q!==null&&!validScores(q))return false;
+ const copy={...r};
+ if(q===null)delete copy.reflection;
+ else copy.reflection=q;
+ return save(records.map(x=>x===r?copy:x));
+}
+function review(id,justSaved=false){
+ const r=findRecord(id);
+ if(!r)return;
+ const existing=rated(r);
+ const summary='<div class="qSession"><span>'+dot(r.subject)+'</span>'+' <b>'+fmt(r.minutes)+'</b><small>'+
+   (justSaved?'時間を保存しました'+(timer?.break?' · 休憩中':''):showDate(r))+'</small></div>';
+ const fields=scales.map(s=>{
+  const choices=[1,2,3,4,5].map(n=>'<label><input type="radio" name="'+s.key+'" value="'+n+'" required'+
+    (existing&&r.reflection[s.key]===n?' checked':'')+'><span>'+n+'</span></label>').join('');
+  return '<fieldset class="qField" style="--tone:'+s.color+'"><legend>'+qualityIcon(s.path)+s.label+'</legend>'+
+    '<div class="qChoices">'+choices+'</div><div class="row"><small>'+s.lo+'</small><small>'+s.hi+'</small></div></fieldset>'
+ }).join('');
+ const clear=existing?btn('評価だけを削除','clearReview',id,'link danger full'):'';
+ dialog('学習の振り返り',summary+fields+clear,x=>{
+  const q=Object.fromEntries(scales.map(s=>[s.key,Number(x[s.key])]));
+  if(!storeScores(id,q)){toast('評価を保存できませんでした。勉強時間は残っています。');return false}
+  analysisView=1;qualitySubject=r.subject;
+  if(dateOf(r)<shift(today,-27))qualityWindow=0;
+  queueMicrotask(()=>toast('評価を保存しました。分析で確認できます'))
+ },'評価を保存',justSaved?'スキップ':'閉じる');
+ modal.querySelector('form').className='qForm';
+ modal.scrollTop=0;
+}
+function clearReview(id){
+ ask('評価を削除しますか？','勉強時間と科目はそのまま残ります。',()=>storeScores(id,null));
+}
+function scoreText(r){
+ return scales.map(s=>'<span style="color:'+s.color+'">'+s.label.slice(0,2)+' '+r.reflection[s.key]+'</span>').join('　');
+}
+function historyRecord(r){
+ return '<div class="entry">'+row(dot(r.subject)+'<br><small>'+hm(r.timestamp)+' · '+fmt(r.minutes)+'</small>',
+   '<div class="qActions">'+btn(rated(r)?'再評価':'評価する','review',r.id,'compact')+btn('編集','edit',r.id)+'</div>')+
+   (rated(r)?'<small class="qText">'+scoreText(r)+'</small>':'')+'</div>';
+}
+function openQuality(s){
+ if(s&&!records.some(r=>rated(r)&&r.subject===s&&dateOf(r)>=shift(today,-27)))qualityWindow=0;
+ qualitySubject=s;analysisView=1;page=2;render();window.scrollTo(0,0);
+}
+function homeReview(){
+ if(timer&&!timer.break)return '';
+ const latest=lastOf(records);
+ if(!latest)return '<div class="qShortcut">'+spark+'<div><b>学習の振り返り</b><small>勉強後の評価から、次の学び方を提案</small></div>'+btn('分析へ','quality')+'</div>';
+ const status=rated(latest)?scoreText(latest):showDate(latest)+' · '+fmt(latest.minutes);
+ return '<div class="qShortcut">'+spark+'<div><b>'+esc(latest.subject)+'の振り返り</b><small>'+status+'</small></div>'+
+    (rated(latest)?btn('提案を見る','quality',latest.subject):btn('評価する','review',latest.id))+'</div>';
+}
+
+// Each session counts once, regardless of length. A missing rating never counts as zero.
+let qualityWindow=28;
+const meanScore=(rs,k)=>rs.length?rs.reduce((n,r)=>n+r.reflection[k],0)/rs.length:null;
+const decimal=v=>v===null?'—':v.toFixed(1);
+function startBand(r){
+ const t=r.parts?.[0]?.[0];
+ if(!Number.isFinite(t)||t>r.timestamp)return -1;
+ const hour=new Date(t).getHours();
+ if(!Number.isFinite(hour))return -1;
+ return hour<5?4:hour<12?0:hour<17?1:hour<20?2:3;
+}
+const timeLabels=['午前','午後','夕方','夜','深夜'];
+const knownSlot=v=>timeLabels.includes(v)?v:'';
+function planSlot(v){
+ return '<label>時間帯（任意）<select name="slot"><option value="">指定なし</option>'+
+  timeLabels.map(label=>'<option'+(label===v?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+}
+const lengthLabels=['30分未満','30〜45分','46〜60分','61分以上'];
+const lengthBand=r=>r.minutes<30?0:r.minutes<=45?1:r.minutes<=60?2:3;
+function bands(rs,labels,index){
+ const groups=labels.map((label,i)=>({label,i,rows:[]}));
+ for(const r of rs)groups[index(r)]?.rows.push(r);
+ return groups.filter(g=>g.rows.length);
+}
+// Compare within one subject, only across groups with repeated observations.
+function contrast(groups,key){
+ const eligible=groups.filter(g=>g.rows.length>=3&&new Set(g.rows.map(dateOf)).size>=2)
+  .map(g=>({...g,score:meanScore(g.rows,key)})).sort((a,b)=>b.score-a.score);
+ if(eligible.length<2)return null;
+ const hi=eligible[0],lo=eligible[eligible.length-1];
+ if(hi.score-lo.score<0.5||meanScore(hi.rows,'fatigue')>=4)return null;
+ if(key==='focus'&&hi.i===4)return null;
+ const describe=g=>g.label+' '+decimal(g.score)+'（'+g.rows.length+'回）';
+ return {hi,lo,detail:(key==='focus'?'集中度':'理解度')+'の平均は'+describe(hi)+'、'+describe(lo)+'。'};
+}
+function recommend(rs){
+ const last=lastOf(rs);
+ if(!last)return null;
+ const q=last.reflection;
+ const when=contrast(bands(rs,timeLabels,startBand),'focus');
+ const suggestLength=contrast(bands(rs,lengthLabels,lengthBand),'understanding');
+ const med=rows=>rows.map(r=>r.minutes).sort((a,b)=>a-b)[Math.floor((rows.length-1)/2)];
+ let minutes=Math.min(45,last.minutes),slot='',why=[],tip='';
+ if(when){slot=when.hi.label;why.push(when.detail)}
+ if(last.minutes<5&&!when&&!suggestLength){
+  minutes=5;
+  why.push('前回は'+fmt(last.minutes)+'の記録です。');
+  tip=q.fatigue>=4?'休んでから、余裕があれば短い復習を一つ試そう。':'まずは前回の内容を一つだけ思い出してみよう。';
+ }else if(q.fatigue>=4){
+  minutes=Math.max(1,Math.min(30,Math.floor(last.minutes*0.75)));
+  why.push('前回は'+fmt(last.minutes)+'で疲労度が'+q.fatigue+'/5でした。');
+  tip=last.minutes>1?'次は短めに区切って、疲れ方を比べてみよう。':'ひと息ついてから、例題を一つ見直そう。';
+ }else{
+  if(suggestLength){
+   minutes=Math.min(90,med(suggestLength.hi.rows));
+   why.push(suggestLength.detail);
+  }else if(when)minutes=Math.min(45,med(when.hi.rows));
+  if(q.understanding<=2){
+   minutes=Math.min(minutes,20);
+   if(suggestLength&&lengthBand({minutes})!==suggestLength.hi.i)why.pop();
+   why.push('前回の理解度は'+q.understanding+'/5でした。');
+   tip='前回つまずいた箇所を一つ選び、解説を閉じて自分の言葉で説明してみよう。';
+  }else if(q.focus<=2){
+   minutes=Math.min(minutes,15);
+   if(suggestLength&&lengthBand({minutes})!==suggestLength.hi.i)why.pop();
+   why.push('前回の集中度は'+q.focus+'/5でした。');
+   tip='始める前に、終わらせたいことを一つだけ決めよう。';
+  }else if(why.length){
+   tip='同じくらいの難しさの課題で、今回も取り組みやすいか試そう。';
+  }else{
+   why.push('前回は'+fmt(last.minutes)+'で、集中度'+q.focus+'、理解度'+q.understanding+'、疲労度'+q.fatigue+'でした。');
+   tip=last.minutes>45?'一度ここで区切って、理解度と疲れ方を比べよう。':'次も同じ長さで試して、集中度を比べよう。';
+  }
+ }
+ return {subject:last.subject,minutes,slot,why,tip};
+}
+function planSuggestion(subject){
+ const date=shift(day(),1);
+ const existing=pref.plans.find(p=>p.date===date&&p.subject===subject);
+ if(existing)return organize('plans',existing.id);
+ const rec=recommend(qualityRecords().filter(r=>r.subject===subject));
+ if(rec)organize('plans','',{subject,date,minutes:rec.minutes,slot:rec.slot});
+}
+function qualityRecords(){
+ const from=qualityWindow?shift(today,1-qualityWindow):'';
+ return records.filter(r=>rated(r)&&(!qualitySubject||r.subject===qualitySubject)&&
+  dateOf(r)>=from&&dateOf(r)<=today).sort(newest);
+}
+function suggestionCard(rs){
+ const tomorrow=shift(today,1);
+ const bySubject=new Map();
+ for(const r of rs){
+  if(!bySubject.has(r.subject)&&bySubject.size<2)bySubject.set(r.subject,[]);
+  bySubject.get(r.subject)?.push(r);
+ }
+ const plans=[...bySubject.values()].map(items=>{
+  const rec=recommend(items);
+  const exists=pref.plans.some(p=>p.date===tomorrow&&p.subject===rec.subject);
+  return '<div class="qAdvice"><small>'+dot(rec.subject)+'　評価 '+items.length+'件</small>'+
+   '<strong>'+(rec.slot?rec.slot+'に':'まずは')+fmt(rec.minutes)+'</strong><p>'+rec.tip+'</p>'+
+   '<p class="hint">'+rec.why.join(' ')+'</p>'+
+   btn(exists?'明日の予定を確認':'＋ 明日の計画に追加','suggestPlan',rec.subject,'full qPlan')+'</div>';
+ }).join('');
+ return card(spark+'明日のおすすめ',tag(tomorrow.slice(5).replace('-','/')),plans,'qSuggest');
+}
+function scoreOverview(rows){
+ return '<div class="qScores">'+scales.map(s=>{
+  const value=meanScore(rows,s.key);
+  return '<div style="--tone:'+s.color+'">'+qualityIcon(s.path)+'<small>'+s.label+'</small><b>'+decimal(value)+'</b>'+
+   '<div class="qTrack"><i style="width:'+value*20+'%"></i></div></div>'
+ }).join('')+'</div>'+hint('5段階の平均です。疲労度は高いほど疲れを感じた記録です。');
+}
+function weeklyQuality(rs){
+ const a=shift(today,-6),b=shift(today,-13);
+ const recent=rs.filter(r=>dateOf(r)>=a),earlier=rs.filter(r=>dateOf(r)>=b&&dateOf(r)<a);
+ if(!recent.length&&!earlier.length)return '';
+ const table='<table class="qTable"><thead><tr><th>項目</th><th>前の7日<br>'+earlier.length+'件</th><th>直近7日<br>'+recent.length+'件</th><th>差</th></tr></thead><tbody>'+
+  scales.map(s=>{
+   const now=meanScore(recent,s.key),before=meanScore(earlier,s.key);
+   const delta=now===null||before===null?null:Number(decimal(now))-Number(decimal(before));
+   return '<tr><th scope="row">'+s.label+'</th><td>'+decimal(before)+'</td><td>'+decimal(now)+'</td><td>'+
+    (delta>0?'＋':'')+decimal(delta)+'</td></tr>';
+  }).join('')+'</tbody></table>';
+ return card('7日ごとの変化','',table+hint('今日を含む7日間と、その前の7日間を比較。評価がない期間は「—」で表示します。'));
+}
+function bandTable(groups){
+ if(!groups.length)return hint('開始時刻が分かるタイマーの記録を評価すると表示されます。');
+ return '<table class="qTable"><thead><tr><th>区分</th><th>件数</th>'+
+  scales.map(s=>'<th style="color:'+s.color+'">'+s.label.slice(0,2)+'</th>').join('')+
+  '</tr></thead><tbody>'+groups.map(g=>'<tr><th scope="row">'+g.label+'</th><td>'+g.rows.length+'</td>'+
+   scales.map(s=>'<td>'+decimal(meanScore(g.rows,s.key))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function qualityReport(){
+ const available=[...new Set(records.filter(rated).sort(newest).map(r=>r.subject))];
+ if(!available.includes(qualitySubject))qualitySubject='';
+ const rows=qualityRecords();
+ const filters='<div class="qFilter"><select id="qSubject" aria-label="分析する科目"><option value="">全科目</option>'+
+  available.map(s=>'<option value="'+esc(s)+'"'+(qualitySubject===s?' selected':'')+'>'+esc(s)+'</option>').join('')+
+  '</select><select id="qWindow" aria-label="分析期間"><option value="28">直近28日</option><option value="0"'+(!qualityWindow?' selected':'')+'>全期間</option></select></div>';
+ const missing=lastOf(records.filter(r=>!rated(r)&&(!qualitySubject||r.subject===qualitySubject)&&(!qualityWindow||dateOf(r)>=shift(today,-27))));
+ let content='';
+ if(rows.length){
+  content=suggestionCard(rows)+card('自己評価の平均',tag(rows.length+'件'),scoreOverview(rows))+
+   weeklyQuality(rows)+card('学び方を比べる','',
+    '<h3>開始した時間帯別</h3>'+bandTable(bands(rows,timeLabels,startBand))+
+    hint('タイマーのみ。午前は5時、午後は12時、夕方は17時、夜は20時、深夜は0時から。')+
+    '<h3>1回の勉強時間別</h3>'+bandTable(bands(rows,lengthLabels,lengthBand))+
+    hint('休憩を除いた勉強時間。手動の記録も含みます。')+
+    '<details><summary>提案の根拠と集計方法</summary>'+
+     hint('評価のある記録を1件ずつ同じ重みで平均します。期間は記録日が基準です。全科目では直近の評価済み記録から最大2科目を提案します。')+
+     hint('同じ科目で各区分に2日以上・3件以上の評価があり、平均に0.5点以上の差があるときに比較します。開始時間帯は集中度、勉強の長さは理解度を使います。')+
+     hint('比較できないときは前回の評価を参考にします。疲れが強いときは短めにし、深夜の開始は提案しません。時間は最長90分で、計画に追加するときに調整できます。点数は自己評価で、学力や因果関係を示すものではありません。')+'</details>');
+ }else{
+  content=card('学習の振り返り',tag('評価 0件'),'<p>'+(available.length?'この期間にはまだ評価がありません。':'集中度・理解度・疲労度を記録すると、次の勉強方法を提案します。')+'</p>'+
+   (missing?'':available.length?btn('全期間で見る','allQuality','','full'):btn('今日の画面へ','page',0,'full'))+hint('評価は任意です。以前の記録も「履歴」から評価できます。'));
+ }
+ const recent=(missing?[missing]:[]).concat(rows.slice(0,3));
+ if(recent.length)content+=card('振り返りの記録',btn('履歴へ','page',3),recent.map(r=>
+   '<div class="entry">'+row(dot(r.subject)+'<br><small>'+showDate(r)+' · '+fmt(r.minutes)+'</small>',btn(rated(r)?'再評価':'評価する','review',r.id,'compact'))+
+    (rated(r)?'<small class="qText">'+scoreText(r)+'</small>':'')+'</div>').join(''));
+ return filters+content+'<label class="qAuto"><input type="checkbox" id="qAuto"'+(pref.autoReview!==false?' checked':'')+'>記録後に振り返りを開く</label>'+
+  hint('自己評価と分析はこの端末内だけで扱います。');
+}
+function analysis(){
+ return '<div class="qTabs">'+seg(['勉強時間','学習の質'],'analysisView',analysisView)+'</div>'+(analysisView===1?qualityReport():stats());
+}
+app.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='qAuto'){
+  if(!update({autoReview:el.checked}))el.checked=pref.autoReview!==false;
+  return;
+ }
+ if(el.id==='qSubject')qualitySubject=el.value;
+ else if(el.id==='qWindow')qualityWindow=Number(el.value);
+ else return;
+ render();
+});
+
 function stats(){
  let week=range(shift(today,-6),today),prev=range(shift(today,-13),shift(today,-7)),mo=today.slice(0,7),pm=monthOf(mo,-1),monthly=range(mo+'-01',today),past=range(pm+'-01',shift(mo+'-01',-1)),r=[on(today),week,monthly,records][period],n=sum(r);
  let days=Array.from({length:7},(_,i)=>shift(today,i-6)),max=Math.max(1,...days.map(total));
@@ -188,7 +495,7 @@ const legend=()=>'<div class="flex hint">少 '+[0,1,30,60,120,180].map(x=>'<i cl
 function historyView(){
  let first=month+'-01',end=shift(monthOf(month,1)+'-01',-1),grid='<div class="grid">'+[...'日月火水木金土'].map(s=>'<small>'+s+'</small>').join('')+'<span></span>'.repeat(new Date(first+'T12:00').getDay());
  for(let d=first;d<=end;d=shift(d,1)){let m=total(d);grid+='<button class="day '+(picked===d?'today':'')+'" data-a="pick" data-v="'+d+'" style="background:'+heatColor(m)+';opacity:'+(d>today ? .5 : 1)+'">'+(d===today?'•':'')+Number(d.slice(8))+'<small>'+(m?fmt(m).replace(' ','\n'):'')+'</small></button>'}
- let buckets=new Map();for(let r of records){let k=dateOf(r);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r)}let list=d=>entries((buckets.get(d)||[]).sort((a,b)=>b.timestamp-a.timestamp).map(r=>entry(dot(r.subject)+'<br><small>'+hm(r.timestamp)+' · '+fmt(r.minutes)+'</small>',btn('編集','edit',r.id))),'この日の記録はありません。');
+ let buckets=new Map();for(let r of records){let k=dateOf(r);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r)}let list=d=>entries((buckets.get(d)||[]).sort(newest).map(historyRecord),'この日の記録はありません。');
  return card('月間カレンダー',btn('今日','pick',today),row(btn('‹ 前月','month',-1),'<b>'+month.replace('-','年')+'月</b>'+btn('翌月 ›','month',1))+grid+'</div>'+hint('月合計 '+fmt(sum(range(first,end))))+legend())+
  card(picked+' · '+fmt(total(picked)),picked<=today?btn('＋ 追加','add',picked):'',list(picked))+
  card('全記録',tag(records.length+'件'),entries([...totals.keys()].sort().reverse().map(d=>'<details><summary>'+d+'　'+fmt(total(d))+'</summary>'+list(d)+'</details>'),'まだ記録がありません。'))
@@ -196,21 +503,22 @@ function historyView(){
 const field=(label,key,v='',type='text',attrs='')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const num=(l,k,v,min=1,max=1440)=>field(l,k,v,'number','required min="'+min+'" max="'+max+'"');
 const subjectField=s=>field('科目','subject',s,'text','required maxlength="50" list="choices"')+'<datalist id="choices">'+subjects.map(s=>'<option value="'+esc(s)+'"></option>').join('')+'</datalist>';
-function dialog(title,html,fn,submit='保存'){
- modal.innerHTML=row('<h2>'+title+'</h2>',btn('閉じる','close'))+'<form>'+html+'<div id="error" role="alert"></div>'+(fn?'<button class="primary wide">'+submit+'</button>':'')+'</form>';
+function dialog(title,html,fn,submit='保存',closeLabel='閉じる'){
+ modal.setAttribute('aria-label',title);
+ modal.innerHTML=row('<h2>'+title+'</h2>',btn(closeLabel,'close'))+'<form>'+html+'<div id="error" role="alert"></div>'+(fn?'<button class="primary wide">'+submit+'</button>':'')+'</form>';
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(!fn)return;let d=Object.fromEntries(new FormData(e.target));for(let k in d)d[k]=d[k].trim();if(fn(d)!==false){modal.close();render()}else if(!$('error').textContent)toast('入力内容と保存設定を確認してください')};
- if(!modal.open)modal.showModal()
+ if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function ask(title,msg,fn){dialog(title,hint(msg),fn,'確定する')}
 function editor(id,d=today){
- let r=records.find(x=>x.id===id),time=r?hm(r.timestamp):hm(Date.now());
- dialog(r?'記録を編集':'手動で記録',subjectField(r?.subject||'')+num('勉強時間（分）','minutes',r?.minutes||30,1,r?10080:1440)+'<div class="flex wrap">'+[15,30,45,60].map(n=>btn('+'+n+'分','plus',n,'compact')).join('')+'</div>'+field('記録日','date',r?dateOf(r):d,'date','required min="1970-01-02" max="'+today+'"')+field('記録時刻','time',time,'time','required')+(r?hint('日時や分数を変えると手動記録になり、時間帯・集中分析から外れます。')+btn('この記録を削除','delete',id,'danger'):''),x=>{
+ let r=id==null?null:findRecord(id),time=r?hm(r.timestamp):hm(Date.now());
+ dialog(r?'記録を編集':'手動で記録',subjectField(r?.subject||'')+num('勉強時間（分）','minutes',r?.minutes||30,1,r?10080:1440)+'<div class="flex wrap">'+[15,30,45,60].map(n=>btn('+'+n+'分','plus',n,'compact')).join('')+'</div>'+field('記録日','date',r?dateOf(r):d,'date','required min="1970-01-02" max="'+today+'"')+field('記録時刻','time',time,'time','required')+(r?hint('日時や分数を変えると手動記録になり、タイマーの集計から外れます。自己評価は残ります。')+btn('この記録を削除','delete',id,'danger'):''),x=>{
  if(!x.subject)return false;
  let keep=r&&x.date===dateOf(r)&&x.time===time&&+x.minutes===r.minutes;
- let a={...(keep?r:{}),id:r?.id||uid(),subject:x.subject,minutes:+x.minutes,timestamp:keep?r.timestamp:new Date(x.date+'T'+x.time).getTime()};
+ let a={...(keep?r:rated(r)?{reflection:r.reflection}:{}),id:r?.id||uid(),subject:x.subject,minutes:+x.minutes,timestamp:keep?r.timestamp:new Date(x.date+'T'+x.time).getTime()};
  if(a.timestamp>Date.now()){toast('未来の日時は登録できません');return false}
- if(!save(r?records.map(o=>o.id===id?a:o):[...records,a]))return false;
- picked=x.date;month=picked.slice(0,7)
+ if(!save(r?records.map(o=>o===r?a:o):[...records,a]))return false;
+ picked=x.date;month=picked.slice(0,7);if(!r)scheduleReview(a)
  })
 }
 function goals(){
@@ -219,20 +527,22 @@ function goals(){
 function customize(s){
  dialog(s?'科目の色':'科目を追加',field('科目名','s',s,'text','required maxlength="50" '+(s?'readonly':''))+field('表示色','c',colors.get(s)||palette[subjects.length%8],'color')+(!s?subjects.map(a=>entry(dot(a),btn('色を変更','color',a))).join(''):''),x=>!!x.s&&update({subjects:[...pref.subjects.filter(a=>a.name!==x.s),{name:x.s,color:x.c}]}))
 }
-function organize(k,id){
+function organize(k,id,defaults={}){
  let list=pref[k],r=list.find(x=>x.id===id),book=k==='books';
- dialog(book?'教材の進捗':'科目別の予定',(book?field('教材名','title',r?.title||'','text','required maxlength="60"')+num('完了ページ','now',r?.now||0,0,99999)+num('総ページ数','max',r?.max||100,1,99999):subjectField(r?.subject||'')+field('予定日','date',r?.date||today,'date','required')+num('目標（分）','minutes',r?.minutes||60))+(r?btn('削除','remove',k+':'+id,'danger'):''),x=>{
+ dialog(book?'教材の進捗':'科目別の予定',(book?field('教材名','title',r?.title||'','text','required maxlength="60"')+num('完了ページ','now',r?.now||0,0,99999)+num('総ページ数','max',r?.max||100,1,99999):subjectField(r?.subject||defaults.subject||'')+field('予定日','date',r?.date||defaults.date||today,'date','required')+num('目標（分）','minutes',r?.minutes||defaults.minutes||60)+planSlot(r?.slot||defaults.slot))+(r?btn('削除','remove',k+':'+id,'danger'):''),x=>{
  if(book&&(!x.title||+x.now>+x.max)){toast('教材名とページ数を確認してください');return false}
  if(!book&&(!x.subject||list.some(p=>p.id!==id&&p.date===x.date&&p.subject===x.subject))){toast('同じ日・科目は1件までです。科目名を確認してください');return false}
- let a=book?{title:x.title,now:+x.now,max:+x.max}:{subject:x.subject,date:x.date,minutes:+x.minutes};
+ let a=book?{title:x.title,now:+x.now,max:+x.max}:{subject:x.subject,date:x.date,minutes:+x.minutes,slot:knownSlot(x.slot)};
  return update({[k]:[...list.filter(o=>o.id!==id),{...a,id:id||uid()}]})
  })
 }
 const online=false;
 const actions={
+ review:id=>review(id),clearReview,quality:openQuality,suggestPlan:planSuggestion,
+ analysisView:v=>{analysisView=+v;render()},allQuality:()=>{qualityWindow=0;render()},
  page:v=>{page=+v;render();window.scrollTo(0,0)},goals,subjects:()=>customize(''),color:customize,add:v=>editor(null,v),edit:v=>editor(v),close:()=>modal.close(),
  plus:v=>{let f=modal.querySelector('[name=minutes]');f.value=Math.min(+f.max,+f.value+(+v))},
- delete:id=>ask('記録を削除','この記録を削除します。元に戻せません。',()=>save(records.filter(x=>x.id!==id))),
+ delete:id=>ask('記録を削除','この記録を削除します。元に戻せません。',()=>save(records.filter(x=>String(x.id)!==String(id)))),
  remove:v=>{let [k,id]=v.split(':');ask('削除','この項目を削除しますか？',()=>update({[k]:pref[k].filter(x=>x.id!==id)}))},
  task:v=>organize('plans',v),book:v=>organize('books',v),mode:v=>{mode=+v;render()},
  cycle:()=>dialog('ポモドーロ',num('集中（分）','w',pref.work,1,180)+num('休憩（分）','r',pref.rest,1,60)+hint('集中時間が終わると記録を保存し、休憩に切り替えます。次の集中は手動で開始します。'),x=>update({work:+x.w,rest:+x.r})),
@@ -247,8 +557,9 @@ const actions={
 };
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)actions[b.dataset.a]?.(b.dataset.v)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&focus){exitFocus();render()}});
-document.addEventListener('visibilitychange',()=>{tick();if(document.hidden&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1})});
-window.addEventListener('storage',e=>{if([timerKey,recKey,optKey,null].includes(e.key)){modal.close();load();render()}});
+modal.addEventListener('close',offerReview);
+document.addEventListener('visibilitychange',()=>{tick();offerReview();if(document.hidden&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1})});
+window.addEventListener('storage',e=>{if([timerKey,recKey,optKey,null].includes(e.key)){pendingReview=null;modal.close();load();render()}});
 function roomView(){return ''}
 load();render();setInterval(tick,500);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!online)navigator.serviceWorker.register('./sw.js').catch(()=>toast('オフライン機能の準備に失敗しました'));
