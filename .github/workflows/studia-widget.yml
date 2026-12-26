@@ -7,6 +7,7 @@ on:
       - 'android-widget/src/**'
       - 'android-widget/res/**'
       - 'android-widget/tests/*.java'
+      - 'android-widget/tests/bridge.cjs'
       - 'android-widget/build.sh'
   workflow_dispatch:
 permissions:
@@ -19,9 +20,12 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
+      - name: Test the web-to-widget timer contract
+        run: TZ=Asia/Tokyo node android-widget/tests/bridge.cjs
       - name: Compile, test and verify the Android helper
         run: bash android-widget/build.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
           name: Studia-Widget
           path: android-widget/out/Studia-Widget.apk

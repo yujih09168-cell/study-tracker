@@ -249,12 +249,36 @@ dialog .link.full+.primary{margin-top:4px}
 @media(max-width:415px){.pDates{grid-template-columns:1fr;gap:0}dialog{width:94vw;padding-inline:15px}.pFields{gap:5px}.pFields label{font-size:12px}.tile20{padding:10px 11px;gap:8px}}
 @media(max-width:355px){.scores20 small{font-size:11px}.revHero>div{padding-inline:7px}.tile20{padding-inline:9px}.tile20 svg{width:17px}.coach{padding-inline:11px}.pFields input{padding-inline:6px}}
 
+/* Android widget setup */
+.timerCard .widgetLink{min-height:44px;width:100%;padding:9px 2px 0;margin:2px auto -6px;gap:8px;background:none;color:#b5d4e9;font-weight:550;font-size:13px}
+.widgetLink svg{width:17px;height:17px;color:#8de6dd}
+.widgetLink svg:last-child{width:14px;color:#97afc2}
+.widgetBody{font-size:14px;line-height:1.65}
+.widgetSample{max-width:238px;min-height:110px;margin:14px auto 6px;padding:13px 18px 11px;border-radius:24px;border:1px solid #415e77;background:linear-gradient(100deg,#10213a,#162a46 52%,#1c4155);box-shadow:0 8px 20px #030b1a55}
+.widgetSample>div,.widgetSample b,.getWidget{display:flex;align-items:center}
+.widgetSample>div{justify-content:space-between}
+.widgetSample b{gap:7px;font-size:15px;color:#d6e8fe}
+.widgetSample i{width:3px;height:13px;background:#8ef7e8;border-radius:4px;margin:0 6px;position:relative}
+.widgetSample i:before,.widgetSample i:after{content:"";position:absolute;bottom:0;left:-5px;height:8px;width:3px;border-radius:3px;background:#8ef7e8}
+.widgetSample i:after{height:10px;left:5px}
+.widgetSample small{font-size:11px;padding:3px 9px;background:#0d1d33a8;color:#93f5e0;border-radius:20px}
+.widgetSample strong{display:block;text-align:center;letter-spacing:-1px;font-size:38px;line-height:1.45;font-weight:600}
+.widgetExample{display:block;text-align:center;font-size:12px}
+.widgetSteps p{color:#c0d1e5;font-size:13px;margin:13px 0 9px}
+.widgetSteps b{display:block;color:#f5f8ff;font-size:15px;margin-bottom:3px}
+.getWidget{gap:8px;justify-content:center;min-height:48px;text-decoration:none;font-size:14px;font-weight:650;background:#1b4254;border:1px solid #356477;padding:9px;border-radius:13px;color:#adfbef}
+.getWidget small{font-size:11px;color:#c7dcfa;letter-spacing:.05em}
+.widgetOn{color:#91f3df;font-weight:600;margin:20px 0 6px}
+.widgetNotice{color:#ffdfa3;background:#54363066;border-radius:12px;padding:10px 13px}
+.widgetHelp{padding:5px 0}.widgetHelp summary{padding:10px 0}
+.widgetHelp+.widgetHelp{border-top:1px solid #2e405b}
+.widgetBody .primary{margin:8px 0 3px}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.0</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.1</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -278,7 +302,12 @@ function load(){
 function write(k,v){try{if(locked)throw Error();if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch{$('warning').hidden=false;return false}}
 function toast(t){if(modal.open){$('error').textContent=t;return}$('toast').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',3200)}
 function update(p){let v={...pref,...p};if(write(optKey,v)){pref=v;return true}return false}
-function setTimer(t){if(write(timerKey,t)){timer=t;return true}return false}
+function setTimer(t,notify=true){
+ if(!write(timerKey,t))return false;
+ timer=t;
+ if(notify)relayWidget();
+ return true
+}
 function save(r){if(write(recKey,r)){records=r;return true}return false}
 const paths=['M12 7v5l4 2M9 2h6M12 4a9 9 0 1 1-.01 0','M5 5h15v16H4V5h1M8 3v4m8-4v4M4 10h16M8 15l2 2 5-5','M4 3v18h17M9 16v-5m5 5V5m5 11V9','M4 5h16v16H4zM8 3v4m8-4v4M4 11h16M9 15h2m3 0h2','M3 6l9-4 9 4-9 4zM3 11l9 4 9-4M3 16l9 4 9-4'];
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>';
@@ -343,7 +372,7 @@ function home(){
   const label='<span>'+dot(s)+'<small>'+(slot?slot+' · ':'')+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
   return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play" style="--c:'+colors.get(s)+'">'+play+'</span>','start',s,'sub');
  }).join('');
- return hero+card(icon(0)+'タイマー','<div class="tools">'+(!timer&&!focus?btn('＋ 手動で記録','add',today,'manualBtn'):'')+btn(focus?'戻る':'拡大','focus')+'</div>',timerBody(quick,next),'timerCard')+
+ return hero+card(icon(0)+'タイマー','<div class="tools">'+(!timer&&!focus?btn('＋ 手動で記録','add',today,'manualBtn'):'')+btn(focus?'戻る':'拡大','focus')+'</div>',timerBody(quick,next)+widgetButton(),'timerCard')+
  '<div class="other">'+homePlan(plans,progress)+homeReview()+card('今日の科目',btn('科目を管理','subjects'),list+(timer?btn('＋ 手動で記録','add',today,'full manual'):''))+
  (pref.until?card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>'):'')+'</div>'
 }
@@ -385,7 +414,7 @@ function commit(end,minutes,auto){
  let r={id:timer.id||uid(),subject:timer.subject,minutes,timestamp:end,parts:timer.status==='running'?[...timer.parts,[timer.startedAt,end]]:timer.parts,leaves:timer.leaves,pauses:timer.pauses,restMs:timer.restMs+(timer.status==='paused'&&timer.pausedAt?Math.max(0,end-timer.pausedAt):0)};
  if(timer.revisionId&&revisionById(timer.revisionId))r.revisionId=timer.revisionId;
  if(!records.some(x=>x.id===r.id)&&!save([...records,r])){locked=true;return}
- if(!setTimer(auto?{break:true,status:'running',subject:r.subject,startedAt:end,accumulatedMs:0,limit:pref.rest*60000,parts:[],leaves:0,pauses:0,restMs:0}:null)){locked=true;return}
+ if(!setTimer(auto?{break:true,status:'running',subject:r.subject,startedAt:end,accumulatedMs:0,limit:pref.rest*60000,parts:[],leaves:0,pauses:0,restMs:0}:null,!auto)){locked=true;return}
  if(!auto)exitFocus();
  render();
  if(pref.autoReview!==false)scheduleReview(r);
@@ -1120,7 +1149,114 @@ function progressReport(){
 }
 
 const online=false;
+// Studia 2.1. Opt-in only. The Android companion is display-only. No network requests.
+const widgetKey='studia_widget_client_v1';
+const widgetPackage='com.yujih09168.studia.widget';
+const widgetIcon=qualityIcon('M3 5a2 2 0 0 1 2-2h4v6H3zM15 3h4a2 2 0 0 1 2 2v4h-6zM3 15h6v6H5a2 2 0 0 1-2-2zM18 14v8m-4-4h8');
+const isAndroid=()=>navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent||'');
+let launchingWidgetUntil=0;
+function widgetClient(){
+ if(!isAndroid())return '';
+ try{
+  const k=localStorage.getItem(widgetKey);
+  return /^[a-f0-9]{32}$/.test(k||'')?k:'';
+ }catch{return ''}
+}
+// A stopwatch sends its elapsed time. A countdown sends remaining time and the following break.
+// The timestamp corrects for the time the Android chooser or the browser takes to open.
+function widgetState(t,stamp,restMinutes){
+ if(!t)return ['idle',stamp,0,0];
+ const running=t.status==='running';
+ const elapsed=Math.max(0,Math.trunc(t.accumulatedMs+(running?Math.max(0,stamp-t.startedAt):0)));
+ if(!t.limit)return [running?'up':'paused',stamp,elapsed,0];
+ const remaining=Math.max(0,t.limit-elapsed);
+ if(t.break)return ['rest',stamp,remaining,0];
+ const rest=restMinutes*60000;
+ if(running&&elapsed>=t.limit)return ['rest',stamp,Math.max(0,rest-(elapsed-t.limit)),0];
+ return [running?'work':'held',stamp,remaining,rest];
+}
+function widgetIntent(action,token,t,stamp){
+ const data=widgetState(action==='unlink'?null:t,stamp,pref.rest).join('/');
+ const back=new URL(window.location.href);
+ back.search='';back.hash=action==='unlink'?'widget-off':'widget-missing';
+ return 'intent://'+action+'/v1/'+token+'/'+data+'#Intent;scheme=studiawidget;package='+widgetPackage+
+  ';S.browser_fallback_url='+encodeURIComponent(back.href)+';end';
+}
+function relayWidget(action='sync',token=widgetClient()){
+ if(!token||!isAndroid()||!window.location||!/^([a-f0-9]{32})$/.test(token))return false;
+ try{
+  const now=Date.now();
+  launchingWidgetUntil=now+2000;
+  window.location.assign(widgetIntent(action,token,timer,now));
+  return true;
+ }catch{
+  launchingWidgetUntil=0;
+  toast('ウィジェットを開けませんでした。Studia の計測は続けられます。');
+  return false;
+ }
+}
+function linkWidget(){
+ if(!isAndroid()||locked)return;
+ try{
+  const key=widgetClient()||Array.from(window.crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  localStorage.setItem(widgetKey,key);
+  modal.close();render();
+  if(!relayWidget('pair',key)){
+   localStorage.removeItem(widgetKey);render();widgetSettings(true);
+  }
+ }catch{toast('連携設定を保存できませんでした。保存領域を確認してください。')}
+}
+function unlinkWidget(){
+ const k=widgetClient();
+ try{localStorage.removeItem(widgetKey)}catch{return toast('設定を変更できませんでした')}
+ modal.close();render();
+ relayWidget('unlink',k);
+}
+function widgetButton(){
+ if(focus)return '';
+ const linked=widgetClient();
+ return btn(widgetIcon+'<span>'+(linked?'ウィジェット · 自動送信オン':'ホーム画面にタイマーを表示')+'</span>'+arrowIcon,'widget','','widgetLink');
+}
+function widgetSettings(missing=false){
+ const ready=widgetClient(),android=isAndroid();
+ const example='<div class="widgetSample" aria-label="ウィジェットの表示例">'+
+  '<div><b><i></i>Studia</b><small>計測中</small></div><strong>32:18</strong></div>';
+ const apk='<a href="./Studia-Widget-2.1.apk" class="getWidget" download="Studia-Widget-2.1.apk">Studia タイマーをダウンロード <small>APK</small></a>';
+ const steps='<div class="widgetSteps">'+
+  '<p><b>1　専用アプリをインストール</b>今の Studia は残したまま、Android でダウンロードしたファイルを開きます。</p>'+apk+
+  '<p><b>2　この端末で連携</b>下のボタンを押して「連携する」を選びます。ブラウザに確認が出たら「開く」を選んでください。</p>'+
+  '<p><b>3　ホーム画面に追加</b>専用アプリで「ホーム画面に追加」を押します。ホームの余白を長押しして「ウィジェット」から「Studia タイマー」を選ぶ方法もあります。</p></div>';
+ const privacy=hint('開始・一時停止・再開・終了時に、この端末の専用アプリへ時間と状態を渡します。科目名や学習履歴は渡しません。');
+ const notes='<details class="widgetHelp"><summary>表示が変わらないとき</summary>'+
+  hint('いつもの Studia を開き、専用アプリが「連携済み」か確認してください。ブラウザの確認を閉じた場合は「今の時間を再送」を押します。')+
+  hint('ポモドーロの集中と休憩の切り替えは、Android の省電力制御で遅れることがあります。正しい残り時間は Studia 本体で確認できます。')+'</details>';
+ const setup=android?btn('連携をオンにする','linkWidget','','primary wide'):hint('Android 8 以降のスマートフォンでこのページを開くと連携できます。');
+ const linked='<p class="widgetOn">操作時の自動送信がオンです</p>'+hint('開始後にホームへ戻ってください。ウィジェットをタップすると Studia が開きます。')+
+  btn('今の時間を再送','resendWidget','','primary wide')+notes+
+  '<details class="widgetHelp"><summary>追加手順・再連携</summary>'+steps+privacy+btn('もう一度連携する','linkWidget','','softBtn full')+'</details>'+
+  btn('連携をオフにする','unlinkWidget','','link full');
+ dialog('ホーム画面タイマー','<div class="widgetBody">'+
+   (missing?'<p class="widgetNotice">専用アプリを開けませんでした。インストールを確認して、もう一度連携してください。</p>':'')+
+   example+'<small class="widgetExample">表示例　·　Android 専用の試用版</small>'+
+   (ready?linked:steps+privacy+setup+notes)+'</div>');
+}
+function openWidgetHash(){
+ if(!window.location)return;
+ const hash=window.location.hash;
+ if(!['#widget','#widget-missing','#widget-off'].includes(hash))return;
+ try{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search)}catch{}
+ launchingWidgetUntil=0;
+ if(hash==='#widget-off')return;
+ if(hash==='#widget-missing'){
+  try{localStorage.removeItem(widgetKey)}catch{}
+  render();
+ }
+ if(!modal.open)widgetSettings(hash==='#widget-missing');
+}
+window.addEventListener('hashchange',openWidgetHash);
+
 const actions={
+ widget:()=>widgetSettings(),linkWidget,unlinkWidget,resendWidget:()=>{modal.close();relayWidget()},
  planner:()=>openPlanner(),planBack:()=>openPlanner(planDraft),clearAuto,
  morePlan:()=>{agendaLimit+=28;render()},
  morePast:()=>{pastLimit+=28;render();document.querySelector('.pastPlans').open=true},
@@ -1143,7 +1279,7 @@ const actions={
  choose:()=>dialog('科目を選択',subjects.map(s=>btn(dot(s),'chosen',s,'sub')).join('')+subjectField(''),x=>{if(!x.subject)return false;start(x.subject)},'新しい科目で開始'),
  start,chosen:s=>{modal.close();start(s)},toggle,finish:()=>finish(),
  cancel:()=>ask('計測を取り消す','この計測は保存されません。',()=>{exitFocus();return setTimer(null)}),
- discard:()=>{exitFocus();setTimer(null);render()},next:()=>{let s=timer.subject;if(setTimer(null))start(s)},
+ discard:()=>{exitFocus();setTimer(null);render()},next:()=>{let s=timer.subject;if(setTimer(null,false))start(s)},
  focus:()=>{if(focus)exitFocus();else{focus=true;document.body.classList.add('focus');document.documentElement.requestFullscreen?.().catch(()=>{})}render()},
  period:v=>{period=+v;render()},hour:toast,year:v=>{year=Math.min(9999,Math.max(1970,year+(+v)));render()},
  month:v=>{month=monthOf(month,+v);picked=month===today.slice(0,7)?today:month+'-01';render()},
@@ -1152,10 +1288,15 @@ const actions={
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)actions[b.dataset.a]?.(b.dataset.v)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&focus){exitFocus();render()}});
 modal.addEventListener('close',offerReview);
-document.addEventListener('visibilitychange',()=>{tick();offerReview();if(document.hidden&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1})});
-window.addEventListener('storage',e=>{if([timerKey,recKey,optKey,null].includes(e.key)){pendingReview=null;modal.close();load();render()}});
+document.addEventListener('visibilitychange',()=>{
+ tick();offerReview();
+ const handoff=Date.now()<launchingWidgetUntil;
+ launchingWidgetUntil=0;
+ if(document.hidden&&!handoff&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1},false)
+});
+window.addEventListener('storage',e=>{if(e.key===widgetKey){render();return}if([timerKey,recKey,optKey,null].includes(e.key)){pendingReview=null;modal.close();load();render()}});
 
-load();render();setInterval(tick,500);
+load();render();openWidgetHash();setInterval(tick,500);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!online)navigator.serviceWorker.register('./sw.js').catch(()=>toast('オフライン機能の準備に失敗しました'));
 </script></body></html>
 
