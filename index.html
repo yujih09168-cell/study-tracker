@@ -1259,11 +1259,11 @@ function miniControls(){
 function miniReadout(){
  const ms=elapsed(),limit=timer.limit||0;
  const status=timer.break?(ms>=limit?'休憩終了':'休憩中'):timer.status==='paused'?'一時停止':limit?'集中':'計測中';
- return {status,time:clock(limit?Math.max(0,limit-ms):ms),tone:timer.status==='paused'?'#ffd492':timer.break?'#c7baff':'#85edda'};
+ return {ms,status,time:clock(limit?Math.max(0,limit-ms):ms),tone:timer.status==='paused'?'#ffd492':timer.break?'#c7baff':'#85edda'};
 }
 function paintMini(m){
  if(mini!==m||!timer)return;
- const {status,time,tone}=miniReadout();
+ const {ms,status,time,tone}=miniReadout();
  const key=status+time;
  if(m.last===key&&m.open)return;
  m.last=key;
@@ -1333,6 +1333,7 @@ async function toggleMini(){
     return;
   }
   clearTimeout(m.watchdog);m.open=true;miniControls();
+  if(isAndroid()&&!document.hidden)toast('ホームに戻ると、小窓で時間を確認できます');
  }catch{miniFailed(m)}
 }
 function refreshMini(){

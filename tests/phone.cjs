@@ -33,13 +33,24 @@ async function main(){
  await tap('[data-a="miniClock"]');await wait(3000);
  console.log("open",await view());screen("open");
  if(!(await read("document.hidden")))adb('shell','input','keyevent','KEYCODE_HOME');
- await wait(2800);screen('one');
+ await wait(8500);screen('one');
  console.log("home",await view());
  await wait(6500);screen('two');
  console.log("after",await view());
  const info=adb("shell","dumpsys","activity","activities").toString().split('\n').filter(l=>/mode=pinned|topResumedActivity/.test(l)).slice(0,5);console.log("activities",info);
  assert(info.some(l=>l.includes("mode=pinned")),"no Android PiP task");
+ assert(await read('document.hidden&&!!document.pictureInPictureElement'),"PiP not on home");
+ await wait(5900);screen('three');
+ console.log("later",await view());
+ // Switch the synthetic session to a Pomodoro that ends in 18 seconds.
+ await read('update({autoReview:false,rest:5});timer.limit=1500000;timer.startedAt=Date.now()-1482000;render();true');
+ await wait(4000);screen("countdown");console.log("countdown",await view());
+ await wait(15500);screen("rest");console.log("rest",await view());
+ assert(await read('timer.break&&records.length===1&&!!document.pictureInPictureElement'),"break switch failed");
+ await read('actions.discard();true');
+ await wait(2800);console.log("end",await view());screen("end");
+ assert(await read('!timer&&!document.pictureInPictureElement'),"PiP left behind");
  ws.close();
 }
-const timeout=setTimeout(()=>{screen('timeout');process.exit(1)},105000);
+const timeout=setTimeout(()=>{screen('timeout');process.exit(1)},155000);
 main().then(()=>{clearTimeout(timeout);console.log("PASS: Android PiP opened");process.exit(0)},err=>{console.log(err);screen("problem");process.exit(1)});
