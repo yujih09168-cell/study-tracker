@@ -1,0 +1,25 @@
+name: Studia Android widget
+on:
+  push:
+    branches: [studia-2.1-widget, main]
+    paths:
+      - 'android-widget/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Compile, test and verify the Android helper
+        run: bash android-widget/build.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Studia-Widget
+          path: android-widget/out/Studia-Widget.apk
+          if-no-files-found: error
+          retention-days: 7
