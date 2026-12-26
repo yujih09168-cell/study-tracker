@@ -11,7 +11,16 @@ if [ ! -w /dev/kvm ]; then
     sudo chown "$(whoami)" /dev/kvm
   fi
 fi
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -n studia -k "$image" -d pixel_6 --force
+if [ ! -f "$ANDROID_AVD_HOME/studia.ini" ]; then
+  ini=$(find "$HOME" -type f -name studia.ini -print -quit)
+  if [ -n "$ini" ]; then export ANDROID_AVD_HOME="$(dirname "$ini")"; fi
+fi
+avdmanager list avd
+"$ANDROID_HOME/emulator/emulator" -list-avds
 mkdir -p phone
 "$ANDROID_HOME/emulator/emulator" -avd studia -no-audio -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > /tmp/studia-emulator.log 2>&1 &
 pid=$!

@@ -35,7 +35,7 @@ def tap(nodes,*labels):
 def match(nodes,label):
     assert any(n.get('text')==label for n in nodes),label
 def send(verb,mode,ms=0,rest=0):
-    stamp=int(shell('date','+%s%3N'))
+    stamp=int(shell('date','+%s'))*1000
     uri=f'studiawidget://{verb}/v1/{token}/{mode}/{stamp}/{ms}/{rest}'
     result=shell('am','start','-a','android.intent.action.VIEW','-c','android.intent.category.BROWSABLE','-d',uri,'-p',pkg)
     assert 'Error' not in result,result
@@ -46,7 +46,7 @@ def clock(nodes):
     raise RuntimeError("no timer")
 try:
     shell('input','keyevent','KEYCODE_HOME')
-    time.sleep(3)
+    time.sleep(5)
     send('pair','idle')
     tap(see('pair'),'連携する')
     tap(see('setup'),'ホーム画面に追加')
