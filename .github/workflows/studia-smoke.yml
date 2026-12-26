@@ -1,15 +1,22 @@
-name: Android widget launcher test
+name: Android lock screen and launcher test
 on:
   push:
-    branches: [studia-2.1-widget]
+    branches: [studia-2.4-lock]
     paths:
       - 'android-widget/AndroidManifest.xml'
+      - 'android-widget/build.sh'
       - 'android-widget/res/**'
       - 'android-widget/src/**'
       - 'android-widget/tests/phone.py'
       - 'android-widget/tests/emulator.sh'
       - '.github/workflows/studia-smoke.yml'
   workflow_dispatch:
+    inputs:
+      test:
+        description: Android emulator test
+        type: choice
+        options: [notification, browser, widget]
+        default: notification
 permissions:
   contents: read
 jobs:
@@ -23,19 +30,20 @@ jobs:
       - name: Build the test package
         run: |
           bash android-widget/build.sh
-          cp android-widget/out/Studia-Widget.apk Studia-Widget-2.1.apk
       - name: Exercise the packaged app on a disposable Android emulator
+        env:
+          TEST_KIND: ${{ inputs.test || 'notification' }}
         run: bash android-widget/tests/emulator.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Studia-Widget
+          name: Studia-Timer
           path: android-widget/out/Studia-Widget.apk
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
-          name: Widget-UI
+          name: Timer-UI
           path: phone/
           if-no-files-found: ignore
           retention-days: 2

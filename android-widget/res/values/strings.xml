@@ -1,5 +1,5 @@
 <resources>
-    <string name="title">Studia タイマー</string>
+    <string name="title">Studia ロック画面</string>
     <string name="about">Studiaの計測時間や、集中・休憩の残り時間を表示します。</string>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>

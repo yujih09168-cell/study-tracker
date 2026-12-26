@@ -1,4 +1,4 @@
-package com.yujih09168.studia.widget;
+package com.yujih09168.studia.timer;
 
 import java.util.Locale;
 

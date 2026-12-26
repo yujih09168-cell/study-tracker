@@ -36,8 +36,8 @@ function android(){
 function packet(n=-1){
  const link=run('window.out.at('+n+')');
  assert.ok(!link.includes('secret')&&!link.includes('迷った')&&!link.includes('国語'));
- const m=link.match(/^intent:\/\/(sync|pair|unlink)\/v1\/([a-f0-9]{32})\/(up|paused|idle|work|held|rest)\/(\d{13})\/(\d+)\/(\d+)#Intent;scheme=studiawidget;package=com\.yujih09168\.studia\.widget;S\.browser_fallback_url=([^;]+);end$/);
- assert.ok(m);assert.equal(decodeURIComponent(m[7]),'https://example.test/app/#widget-'+(m[1]==='unlink'?'off':'missing'));
+ const m=link.match(/^intent:\/\/(sync|pair|unlink)\/v1\/([a-f0-9]{32})\/(up|paused|idle|work|held|rest)\/(\d{13})\/(\d+)\/(\d+)#Intent;scheme=studiatimer;package=com\.yujih09168\.studia\.timer;S\.browser_fallback_url=([^;]+);end$/);
+ assert.ok(m);assert.equal(decodeURIComponent(m[7]),'https://example.test/app/#lock-'+(m[1]==='unlink'?'off':'missing'));
  return [m[1],m[3],+m[4],+m[5],+m[6]];
 }
 test('Android setup is opt-in, pairing includes only anonymous time fields; pause and resume preserve original duration',()=>{
@@ -70,7 +70,7 @@ test('Browser fallback, disabled storage, non-Android and launcher entry are saf
  reset();run("actions.widget()");assert.doesNotMatch(el.modal.innerHTML,/data-a="linkWidget"/);run("actions.close()");
  android();run("window.location.hash='#widget';openWidgetHash()");assert.equal(el.modal.open,true);
  storeFail=true;run("linkWidget()");assert.equal(run('window.out.length'),0);storeFail=false;
- run("linkWidget();start('物理');window.location.hash='#widget-missing';openWidgetHash()");
+ run("linkWidget();start('物理');window.location.hash='#lock-missing';openWidgetHash()");
  assert.equal(run("widgetClient()"),'');assert.match(el.modal.innerHTML,/専用アプリを開けません/);capture('missing');
  assert.equal(run("timer.subject"),'物理');run('actions.close();toggle()');assert.equal(run('window.out.length'),2);
  run('actions.widget();linkWidget();window.location.assign=()=>{throw Error("external app unavailable")};toggle()');
@@ -87,9 +87,26 @@ test('A widget-enabled reload does not relaunch the helper, and failed persisten
 test('PWA package matches Android manifest; wire protocol excludes study content',()=>{
  const manifest=fs.readFileSync('android-widget/AndroidManifest.xml','utf8');
  assert.ok(manifest.includes('package="'+run('widgetPackage')+'"'));
- assert.doesNotMatch(manifest,/uses-permission/);
+ assert.equal((manifest.match(/<uses-permission/g)||[]).length,1);
+ assert.ok(manifest.includes('android.permission.POST_NOTIFICATIONS'));
  reset();android();run('linkWidget()');
  run("start('英語 / ? ; # / privacy-token')");
  assert.equal(run('window.out.length'),2);assert.ok(!run('window.out[1]').includes('privacy-token'));
  assert.equal(packet()[1],'up');
+});
+test('Lock-screen onboarding route and legacy 2.1 widget stay distinct, with no mini player',()=>{
+ reset();android();
+ assert.doesNotMatch(js,/小窓|pictureInPicture|PictureInPicture|captureStream|toggleMini/);
+ assert.match(el.app.innerHTML,/ロック画面にタイマーを表示/);
+ run("location.hash='#lock';openWidgetHash()");
+ assert.match(el.modal.innerHTML,/Studia-Timer-2.4.apk/);
+ assert.equal(run("window.out.length"),0);
+ run("actions.close();localStorage.setItem(legacyKey,'d'.repeat(32));start('数学')");
+ assert.match(run("window.out.at(-1)"),/;scheme=studiawidget;package=com\.yujih09168\.studia\.widget;/);
+ run('actions.widget()');assert.match(el.modal.innerHTML,/旧版の連携を解除/);
+ run('actions.unlinkWidget()');assert.match(run("window.out.at(-1)"),/unlink.*;scheme=studiawidget;package=com\.yujih09168\.studia\.widget;/);
+ assert.equal(run('widgetClient()'),'');
+ time+=64000;run('actions.widget();actions.linkWidget()');
+ assert.deepEqual(packet(),['pair','up',time,64000,0]);
+ run('actions.finish()');assert.equal(persisted()[0].minutes,1);assert.equal(packet()[1],'idle');
 });

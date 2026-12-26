@@ -1,7 +1,7 @@
-name: Studia Android widget
+name: Studia Android timer
 on:
   push:
-    branches: [studia-2.1-widget, main]
+    branches: [main]
     paths:
       - 'android-widget/AndroidManifest.xml'
       - 'android-widget/src/**'
