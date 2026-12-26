@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -eu
+image='system-images;android-35;google_apis;x86_64'
+sdkmanager "emulator" "$image" >/dev/null
+# Limit KVM access to the ephemeral CI runner account.
+if [ ! -w /dev/kvm ]; then
+  sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+fi
+echo no | avdmanager create avd -n studia -k "$image" -d pixel_6 --force
+mkdir -p phone
+"$ANDROID_HOME/emulator/emulator" -avd studia -no-audio -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > /tmp/studia-emulator.log 2>&1 &
+pid=$!
+trap 'adb emu kill || true' EXIT
+adb start-server
+for i in $(seq 120); do
+    if ! kill -0 "$pid"; then tail -50 /tmp/studia-emulator.log; exit 1; fi
+    if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
+    sleep 2
+done
+adb shell getprop ro.build.version.release
+adb shell input keyevent 82
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb install Studia-Widget-2.1.apk
+python3 -u android-widget/tests/phone.py

@@ -1,0 +1,29 @@
+name: Android widget launcher test
+on:
+  push:
+    branches: [studia-2.1-widget]
+    paths:
+      - 'Studia-Widget-2.1.apk'
+      - 'android-widget/tests/phone.py'
+      - 'android-widget/tests/emulator.sh'
+      - '.github/workflows/studia-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Exercise the packaged app on a disposable Android emulator
+        run: bash android-widget/tests/emulator.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Widget-UI
+          path: phone/
+          if-no-files-found: ignore
+          retention-days: 2
