@@ -289,12 +289,21 @@ dialog .link.full+.primary{margin-top:4px}
 .fullHome .homeDensity svg{transform:rotate(-90deg)}
 .simpleHome .manualBtn{background:transparent;color:#a9c4df}
 .simpleHome .timerCard .tools{gap:3px}
+/* A single compact row while timing. */
+.miniSource{position:fixed;width:2px;height:1px;bottom:0;left:0;pointer-events:none;opacity:.01}
+.miniRow{display:flex;justify-content:center;align-items:center;margin-top:6px;gap:7px}
+.miniRow button{font-size:14px;padding:10px 13px;gap:7px;color:#a1f4e5;background:#1e3c50;border-radius:14px;flex:1;min-height:46px}
+.miniRow .miniPin{color:#c4d5ea;background:transparent;flex:none;font-size:13px}
+.miniRow svg,.miniHint svg{width:19px;height:19px;flex:none}
+.miniHint{font-size:14px;margin:9px 0 20px;background:#18374b;border:1px solid #2c5264;border-radius:15px;padding:14px;color:#e4f2ff}
+.miniHint b{color:#9bf5dd;display:flex;gap:6px;align-items:center;margin-bottom:5px;font-size:16px}
+@media(max-width:355px){.miniRow button{padding-inline:5px;font-size:13px}}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.2</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.3</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -407,6 +416,7 @@ const elapsed=()=>timer.accumulatedMs+(timer.status==='running'?Math.max(0,Date.
 function tick(){
  if(today!==day()&&!modal.open){picked=day();month=picked.slice(0,7);render();return}
  if(timer?.limit&&!timer.break&&elapsed()>=timer.limit&&!locked){finish(true);return}
+ refreshMini();
  let el=$('clock');if(!el)return;
  let ms=timer?elapsed():0,limit=timer?.limit||(!timer&&mode?pref.work*60000:0);
  el.textContent=clock(limit?Math.max(0,limit-ms):ms);
@@ -1230,13 +1240,123 @@ function unlinkWidget(){
  modal.close();render();
  relayWidget('unlink',k);
 }
+// 2.3 · Render the existing timer into a local, silent Picture-in-Picture track.
+// The track contains the clock and its running state only. It never drives timekeeping.
+let mini=null;
+function miniSupported(){
+ return document.pictureInPictureEnabled===true&&
+   typeof window.HTMLCanvasElement?.prototype?.captureStream==='function'&&
+   typeof window.HTMLVideoElement?.prototype?.requestPictureInPicture==='function';
+}
+const miniIcon=qualityIcon('M3 4h18v16H3zM12 11h6v6h-6zM6 7l3 3M6 10h3V7');
+function miniLabel(){
+ return !mini?'小窓で表示':mini.open?'小窓を閉じる':'準備中…';
+}
+function miniControls(){
+ const label=$('miniLabel');
+ if(label)label.textContent=miniLabel();
+}
+function miniReadout(){
+ const ms=elapsed(),limit=timer.limit||0;
+ const status=timer.break?(ms>=limit?'休憩終了':'休憩中'):timer.status==='paused'?'一時停止':limit?'集中':'計測中';
+ return {ms,status,time:clock(limit?Math.max(0,limit-ms):ms),tone:timer.status==='paused'?'#ffd492':timer.break?'#c7baff':'#85edda'};
+}
+function paintMini(m){
+ if(mini!==m||!timer)return;
+ const {ms,status,time,tone}=miniReadout();
+ const key=status+time;
+ if(m.last===key&&m.open)return;
+ m.last=key;
+ const g=m.ctx;
+ const bg=g.createLinearGradient(0,0,640,320);
+ bg.addColorStop(0,'#0c172d');bg.addColorStop(1,'#1b4157');
+ g.fillStyle=bg;g.fillRect(0,0,640,320);
+ g.strokeStyle=tone;g.lineWidth=8;g.lineCap='round';
+ for(const [x,h] of [[47,15],[62,33],[77,24]]){
+   g.beginPath();g.moveTo(x,72);g.lineTo(x,72-h);g.stroke();
+ }
+ g.textAlign='left';g.font='bold 40px sans-serif';g.fillStyle='#e2efff';g.fillText('Studia',100,71);
+ g.textAlign='right';g.fillStyle=tone;g.font='bold 35px sans-serif';g.fillText(status,600,69);
+ g.textAlign='center';g.font='bold 126px sans-serif';g.fillStyle='#f7fcff';
+ g.fillText(time,320,237,574);
+ if(timer.limit){
+   g.fillStyle='#39556d';g.fillRect(44,279,552,7);
+   g.fillStyle=tone;g.fillRect(44,279,552*Math.min(1,ms/timer.limit),7);
+ }
+}
+function stopMini(m=mini,exit=true){
+ if(!m||m!==mini)return;
+ mini=null;
+ clearTimeout(m.watchdog);
+ const v=m.video;
+ if(exit&&document.pictureInPictureElement===v){
+  try{document.exitPictureInPicture().catch(()=>{})}catch{}
+ }
+ v.pause();
+ for(const track of m.stream?.getTracks()||[])track.stop();
+ v.srcObject=null;
+ v.remove();
+ miniControls();
+}
+function miniFailed(m){
+ if(!m||mini!==m)return;
+ stopMini(m);
+ if(!timer||document.hidden)return;
+ if(isAndroid()&&!modal.open)widgetSettings(false,true);
+ else toast('小窓を開けませんでした。タイマーの記録は続きます。');
+}
+async function toggleMini(){
+ if(mini){stopMini();return}
+ if(!timer||!miniSupported()){widgetSettings(false,true);return}
+ if(document.pictureInPictureElement){toast('別の小窓を閉じてからもう一度お試しください');return}
+ if(modal.open)modal.close();
+ const canvas=document.createElement('canvas'),v=document.createElement('video');
+ const m={video:v,open:false};mini=m;miniControls();
+ try{
+  canvas.width=640;canvas.height=320;
+  m.ctx=canvas.getContext('2d',{alpha:false});
+  v.muted=true;v.playsInline=true;v.disableRemotePlayback=true;
+  v.width=320;v.height=160;v.className='miniSource';v.tabIndex=-1;v.setAttribute('aria-hidden','true');
+  document.body.appendChild(v);
+  m.stream=canvas.captureStream(3);
+  v.srcObject=m.stream;
+  v.addEventListener('leavepictureinpicture',()=>stopMini(m,false));
+  v.addEventListener('error',()=>miniFailed(m));
+  m.stream.getVideoTracks()[0].addEventListener('ended',()=>miniFailed(m));
+  m.watchdog=setTimeout(()=>miniFailed(m),8000);
+  paintMini(m);
+  await v.play();
+  if(mini!==m)return;
+  await v.requestPictureInPicture();
+  if(mini!==m){
+    if(document.pictureInPictureElement===v)document.exitPictureInPicture().catch(()=>{});
+    return;
+  }
+  clearTimeout(m.watchdog);m.open=true;miniControls();
+  if(isAndroid()&&!document.hidden)toast('ホームに戻ると、小窓で時間を確認できます');
+ }catch{miniFailed(m)}
+}
+function refreshMini(){
+ if(!mini)return;
+ if(!timer){stopMini();return}
+ try{paintMini(mini)}catch{miniFailed(mini)}
+}
+window.addEventListener('pagehide',()=>stopMini());
+
 function widgetButton(){
  if(focus)return '';
  const linked=widgetClient();
+ if(timer&&miniSupported()){
+   const pop=btn(miniIcon+'<span id="miniLabel">'+miniLabel()+'</span>','miniClock','','miniAction');
+   const pin=isAndroid()?btn(widgetIcon+(linked?'連携設定':'固定表示'),'widget','','miniPin'):'';
+   return '<div class="miniRow">'+pop+pin+'</div>';
+ }
  return btn(widgetIcon+'<span>'+(linked?'ウィジェット · 自動送信オン':'ホーム画面にタイマーを表示')+'</span>'+arrowIcon,'widget','','widgetLink');
 }
-function widgetSettings(missing=false){
+function widgetSettings(missing=false,noPip=false){
  const ready=widgetClient(),android=isAndroid();
+ const popHint=noPip?'<p class="widgetNotice">小窓を開けませんでした。計測は続いています。Android では下の手順でホーム画面に固定できます。</p>':
+   !timer&&miniSupported()?'<div class="miniHint"><b>'+miniIcon+'小窓で表示</b>タイマーを開始して「小窓で表示」を押すと、ホームに戻っても時間を見られます。追加インストールは不要です。</div>':'';
  const example='<div class="widgetSample" aria-label="ウィジェットの表示例">'+
   '<div><b><i></i>Studia</b><small>計測中</small></div><strong>32:18</strong></div>';
  const apk='<a href="./Studia-Widget-2.1.apk" class="getWidget" download="Studia-Widget-2.1.apk">Studia タイマーをダウンロード <small>APK</small></a>';
@@ -1253,9 +1373,9 @@ function widgetSettings(missing=false){
   btn('今の時間を再送','resendWidget','','primary wide')+notes+
   '<details class="widgetHelp"><summary>追加手順・再連携</summary>'+steps+privacy+btn('もう一度連携する','linkWidget','','softBtn full')+'</details>'+
   btn('連携をオフにする','unlinkWidget','','link full');
- dialog('ホーム画面タイマー','<div class="widgetBody">'+
+ dialog('ホーム画面タイマー','<div class="widgetBody">'+popHint+
    (missing?'<p class="widgetNotice">専用アプリを開けませんでした。インストールを確認して、もう一度連携してください。</p>':'')+
-   example+'<small class="widgetExample">表示例　·　Android 専用の試用版</small>'+
+   (popHint&&!ready?'<h3>ホーム画面に固定する</h3>':example+'<small class="widgetExample">固定表示の例　·　Android 専用の試用版</small>')+
    (ready?linked:steps+privacy+setup+notes)+'</div>');
 }
 function openWidgetHash(){
@@ -1274,6 +1394,7 @@ function openWidgetHash(){
 window.addEventListener('hashchange',openWidgetHash);
 
 const actions={
+ miniClock:toggleMini,
  homeDensity:()=>{if(update({detailedHome:pref.detailedHome!==true})){render();window.scrollTo(0,0)}else toast('表示設定を保存できませんでした')},
  widget:()=>widgetSettings(),linkWidget,unlinkWidget,resendWidget:()=>{modal.close();relayWidget()},
  planner:()=>openPlanner(),planBack:()=>openPlanner(planDraft),clearAuto,
@@ -1309,7 +1430,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 modal.addEventListener('close',offerReview);
 document.addEventListener('visibilitychange',()=>{
  tick();offerReview();
- const handoff=Date.now()<launchingWidgetUntil;
+ const handoff=Date.now()<launchingWidgetUntil||!!mini;
  launchingWidgetUntil=0;
  if(document.hidden&&!handoff&&timer?.status==='running'&&!timer.break)setTimer({...timer,leaves:timer.leaves+1},false)
 });
