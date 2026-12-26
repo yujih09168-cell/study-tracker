@@ -11,15 +11,27 @@ def adb(*cmd):
 def shell(*args):
     return adb('shell',*args).decode().strip()
 def see(name):
-    time.sleep(1.6)
-    for _ in range(4):
-        shell('uiautomator','dump','/sdcard/screen.xml')
+    time.sleep(1.8)
+    required={'pair':'連携する','setup':'ホーム画面に追加','pin':'Studia タイマー','running':'計測中','running2':'計測中','pause':'一時停止','focus':'集中','rest':'休憩','idle':'待機中','off':'未連携'}
+    nodes=[]
+    for attempt in range(5):
+        dest=f'/sdcard/{name}{attempt}.xml'
+        result=shell('uiautomator','dump',dest)
+        if 'dumped' not in result:
+            time.sleep(1)
+            continue
         try:
-            data=adb('exec-out','cat','/sdcard/screen.xml')
+            data=adb('exec-out','cat',dest)
             nodes=list(ET.fromstring(data).iter('node'))
+        except ET.ParseError:
+            time.sleep(1)
+            continue
+        if name not in required or any(n.get('text')==required[name] for n in nodes):
             break
-        except ET.ParseError: time.sleep(1)
-    else: raise RuntimeError('UI not ready')
+        time.sleep(1)
+    if not nodes:
+        (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
+        raise RuntimeError('UI not ready '+name)
     (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
     (out/(name+'.xml')).write_bytes(data)
     print(name, [n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')][:45])
@@ -47,6 +59,7 @@ def clock(nodes):
 try:
     shell('input','keyevent','KEYCODE_HOME')
     time.sleep(5)
+    shell('settings','put','system','screen_off_timeout',600000)
     send('pair','idle')
     tap(see('pair'),'連携する')
     tap(see('setup'),'ホーム画面に追加')
@@ -81,5 +94,6 @@ try:
     match(see('off'),'未連携')
     print('PASS Android home widget launcher flow')
 finally:
+    print([l for l in shell('dumpsys','activity','activities').splitlines() if 'topResumedActivity' in l][:2])
     log=shell('logcat','-d','-s','AndroidRuntime:E','AppWidgetHostView:E','RemoteViews:E')
     print(log[-3500:])
