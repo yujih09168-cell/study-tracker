@@ -3,7 +3,11 @@ on:
   push:
     branches: [studia-2.1-widget, main]
     paths:
-      - 'android-widget/**'
+      - 'android-widget/AndroidManifest.xml'
+      - 'android-widget/src/**'
+      - 'android-widget/res/**'
+      - 'android-widget/tests/*.java'
+      - 'android-widget/build.sh'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -eu
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 image='system-images;android-35;google_apis;x86_64'
 sdkmanager "emulator" "$image" >/dev/null
 # Limit KVM access to the ephemeral CI runner account.
 if [ ! -w /dev/kvm ]; then
-  sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+  if command -v setfacl >/dev/null; then
+    sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+  else
+    sudo chown "$(whoami)" /dev/kvm
+  fi
 fi
 echo no | avdmanager create avd -n studia -k "$image" -d pixel_6 --force
 mkdir -p phone

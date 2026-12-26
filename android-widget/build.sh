@@ -6,7 +6,7 @@ sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?set ANDROID_HOME}}"
 platform="$sdk/platforms/android-35/android.jar"
 bt="$sdk/build-tools/35.0.0"
 if [[ ! -f "$platform" || ! -x "$bt/d8" ]]; then
-  sdkmanager "platforms;android-35" "build-tools;35.0.0"
+  "$sdk/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
