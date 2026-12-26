@@ -33,14 +33,17 @@ async function main(){
  console.log('page',await read('document.body.innerText.slice(0,200)'));
  screen("linked");
  await tap(".quick .primary");
- ui("check");screen("started");
+ ui("start");screen("started");
  console.log('timer',await read('document.body.innerText.slice(0,200)'));
  await tap('[data-a="toggle"]');
  ui("pause");
  await tap('[data-a="cancel"]');
  await tap('#modal form button.primary');
  ui("finish");
+ // Lock after finishing the interactive checks, leaving the UI untouched while locked.
+ await tap(".quick .primary");
+ ui("check");
  ws.close();
 }
-const timeout=setTimeout(()=>{screen('timeout');process.exit(1)},250000);
+const timeout=setTimeout(()=>{screen('timeout');process.exit(1)},190000);
 main().then(()=>{clearTimeout(timeout);console.log("PASS: web timer synchronized to locked device");process.exit(0)},err=>{console.log(err);screen("problem");process.exit(1)});
