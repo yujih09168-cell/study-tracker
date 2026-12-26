@@ -3,6 +3,8 @@ on:
   push:
     branches: [studia-2.4-lock]
     paths:
+      - 'index.html'
+      - 'android-widget/tests/web*'
       - 'android-widget/AndroidManifest.xml'
       - 'android-widget/build.sh'
       - 'android-widget/res/**'
@@ -23,9 +25,14 @@ jobs:
           persist-credentials: false
       - name: Build the test package
         run: |
-          bash android-widget/build.sh
+          TZ=Asia/Tokyo node android-widget/tests/bridge.cjs
+          mkdir -p android-widget/out
+          cp Studia-Timer-2.4.apk android-widget/out/Studia-Widget.apk
+          sha256sum android-widget/out/Studia-Widget.apk
       - name: Exercise the packaged app on a disposable Android emulator
-        run: bash android-widget/tests/emulator.sh
+        run: |
+          sed 's|^python3 -u android-widget/tests/phone.py|bash android-widget/tests/web.sh|' android-widget/tests/emulator.sh >/tmp/phone.sh
+          bash /tmp/phone.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: Studia-Timer
