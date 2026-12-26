@@ -273,12 +273,28 @@ dialog .link.full+.primary{margin-top:4px}
 .widgetHelp{padding:5px 0}.widgetHelp summary{padding:10px 0}
 .widgetHelp+.widgetHelp{border-top:1px solid #2e405b}
 .widgetBody .primary{margin:8px 0 3px}
+/* Calm home. Detailed view is reversible, never discards tracking data. */
+.simpleHome .hero .metrics,.simpleHome .extraHome>:not(.recallPending){display:none}
+.simpleHome .hero{padding-bottom:6px;margin-bottom:18px}
+.simpleHome .timerCard{background:linear-gradient(155deg,#172942,#111d31 70%);margin-bottom:6px}
+.simpleHome .timerCard .clock{margin:24px 0 22px}
+.simpleHome .coach{background:transparent;border:0;padding:4px 0 11px;display:flex;justify-content:center;align-items:center;gap:7px;color:#b7d0e6;min-height:42px}
+.simpleHome .coachLabel{font-size:0;gap:0;flex:none}
+.simpleHome .coachLabel small,.simpleHome .coachLabel svg:last-child,.simpleHome .coachTip{display:none}
+.simpleHome .coach b{margin:0;font-size:13px;font-weight:500;max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.simpleHome .coachLabel svg{width:16px;height:16px}
+.simpleHome .timerCard .widgetLink{font-size:12px;color:#9eb5cf}
+.homeDensity{margin:0 auto 10px;background:transparent;font-size:14px;font-weight:500;color:#bfd0e5;min-height:46px}
+.homeDensity svg{width:16px;height:16px;transform:rotate(90deg)}
+.fullHome .homeDensity svg{transform:rotate(-90deg)}
+.simpleHome .manualBtn{background:transparent;color:#a9c4df}
+.simpleHome .timerCard .tools{gap:3px}
 </style>
 <body><main>
 <header><div class="flex"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="#143851"/><path d="M10 24v-6m7 6V11m7 13V15" stroke-width="4"/></svg><strong>Studia</strong></div><small id="date"></small></header>
 <div id="warning" hidden>端末に保存できません。ブラウザの保存設定を確認してください。</div>
 <div id="app"></div>
-<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.1</footer>
+<footer><a href="https://yujih09168-cell.github.io/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><br>Studia 2.2</footer>
 </main><nav aria-label="メイン"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -372,9 +388,11 @@ function home(){
   const label='<span>'+dot(s)+'<small>'+(slot?slot+' · ':'')+fmt(m)+(t?' / '+fmt(t)+(m>=t?' ✓':''):'')+'</small>'+track+'</span>';
   return timer?'<button class="sub" disabled>'+label+'<span>'+(timer.subject===s?(timer.break?'休憩中':timer.status==='paused'?'一時停止':'計測中'):'')+'</span></button>':btn(label+'<span class="play" style="--c:'+colors.get(s)+'">'+play+'</span>','start',s,'sub');
  }).join('');
- return hero+card(icon(0)+'タイマー','<div class="tools">'+(!timer&&!focus?btn('＋ 手動で記録','add',today,'manualBtn'):'')+btn(focus?'戻る':'拡大','focus')+'</div>',timerBody(quick,next)+widgetButton(),'timerCard')+
- '<div class="other">'+homePlan(plans,progress)+homeReview()+card('今日の科目',btn('科目を管理','subjects'),list+(timer?btn('＋ 手動で記録','add',today,'full manual'):''))+
- (pref.until?card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>'):'')+'</div>'
+ const simple=pref.detailedHome!==true;
+ const switcher=btn((simple?'詳しく表示':'シンプル表示に戻す')+arrowIcon,'homeDensity','','homeDensity');
+ return '<div class="'+(simple?'simpleHome':'fullHome')+'">'+hero+card(icon(0)+'タイマー','<div class="tools">'+(!timer&&!focus?btn('＋ 手動で記録','add',today,'manualBtn'):'')+btn(focus?'戻る':'拡大','focus')+'</div>',timerBody(quick,next)+widgetButton(),'timerCard')+
+ '<div class="other">'+switcher+'<div class="extraHome">'+homePlan(plans,progress)+homeReview()+card('今日の科目',btn('科目を管理','subjects'),list+(timer?btn('＋ 手動で記録','add',today,'full manual'):''))+
+ (pref.until?card('試験まで',btn('設定','goals'),'<b class="accent">'+exam()+'</b>'):'')+'</div></div></div>'
 }
 function timerBody(quick,next){
  let head=timer?'<div class="center">'+tag(timer.break?'休憩':esc(timer.subject))+'</div>':seg(['時間を測る','ポモドーロ'],'mode',mode);
@@ -543,7 +561,7 @@ function homeReview(){
  if(!latest)return '<div class="qShortcut">'+spark+'<div><b>学習の振り返り</b><small>勉強後に3項目をタップして評価</small></div>'+btn('使い方','quality')+'</div>';
  const linked=latest.revisionId&&revisionById(latest.revisionId);
  if(linked&&!linked.done&&dateOf(latest)===today&&linked.attempts.at(-1)?.date!==today)
-  return '<div class="qShortcut">'+revisionIcon+'<div><b>'+esc(linked.topic)+'</b><small>復習の結果を残そう</small></div>'+btn('結果を選ぶ','recall',linked.id)+'</div>';
+  return '<div class="qShortcut recallPending">'+revisionIcon+'<div><b>'+esc(linked.topic)+'</b><small>復習の結果を残そう</small></div>'+btn('結果を選ぶ','recall',linked.id)+'</div>';
  const status=rated(latest)?scoreText(latest):showDate(latest)+' · '+fmt(latest.minutes);
  return '<div class="qShortcut">'+spark+'<div><b>'+esc(latest.subject)+'の振り返り</b><small>'+status+'</small></div>'+
     (rated(latest)?btn('提案を見る','quality',latest.subject):btn('評価する','review',latest.id))+'</div>';
@@ -1256,6 +1274,7 @@ function openWidgetHash(){
 window.addEventListener('hashchange',openWidgetHash);
 
 const actions={
+ homeDensity:()=>{if(update({detailedHome:pref.detailedHome!==true})){render();window.scrollTo(0,0)}else toast('表示設定を保存できませんでした')},
  widget:()=>widgetSettings(),linkWidget,unlinkWidget,resendWidget:()=>{modal.close();relayWidget()},
  planner:()=>openPlanner(),planBack:()=>openPlanner(planDraft),clearAuto,
  morePlan:()=>{agendaLimit+=28;render()},
