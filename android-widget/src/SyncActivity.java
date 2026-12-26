@@ -14,7 +14,14 @@ import java.util.List;
 public final class SyncActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Intent intent=getIntent();
+        handle(getIntent());
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handle(intent);
+    }
+    private void handle(Intent intent) {
         Uri uri=intent.getData();
         if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri==null || !"studiawidget".equals(uri.getScheme())
             || uri.toString().length()>170 || uri.getQuery()!=null || uri.getFragment()!=null) { finish();return; }
@@ -35,7 +42,7 @@ public final class SyncActivity extends Activity {
                 .setOnCancelListener(d->finish())
                 .setPositiveButton("連携する",(d,w)->{
                     if (save(token,wire)) {
-                        startActivity(new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                        startActivity(new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
                     }
                     finish();
                 }).create();

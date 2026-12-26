@@ -3,7 +3,9 @@ on:
   push:
     branches: [studia-2.1-widget]
     paths:
-      - 'Studia-Widget-2.1.apk'
+      - 'android-widget/AndroidManifest.xml'
+      - 'android-widget/res/**'
+      - 'android-widget/src/**'
       - 'android-widget/tests/phone.py'
       - 'android-widget/tests/emulator.sh'
       - '.github/workflows/studia-smoke.yml'
@@ -18,8 +20,18 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
+      - name: Build the test package
+        run: |
+          bash android-widget/build.sh
+          cp android-widget/out/Studia-Widget.apk Studia-Widget-2.1.apk
       - name: Exercise the packaged app on a disposable Android emulator
         run: bash android-widget/tests/emulator.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Studia-Widget
+          path: android-widget/out/Studia-Widget.apk
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

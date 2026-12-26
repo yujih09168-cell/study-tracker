@@ -11,8 +11,7 @@ def adb(*cmd):
 def shell(*args):
     return adb('shell',*args).decode().strip()
 def see(name):
-    time.sleep(.9)
-    (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
+    time.sleep(1.6)
     for _ in range(4):
         shell('uiautomator','dump','/sdcard/screen.xml')
         try:
@@ -21,6 +20,7 @@ def see(name):
             break
         except ET.ParseError: time.sleep(1)
     else: raise RuntimeError('UI not ready')
+    (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
     (out/(name+'.xml')).write_bytes(data)
     print(name, [n.get('text') or n.get('content-desc') for n in nodes if n.get('text') or n.get('content-desc')][:45])
     return nodes
@@ -51,9 +51,15 @@ try:
     tap(see('pair'),'連携する')
     tap(see('setup'),'ホーム画面に追加')
     tap(see('pin'),'Add to home screen','Add automatically','Add','ホーム画面に追加','自動的に追加')
-    time.sleep(2)
-    shell('input','keyevent','KEYCODE_HOME')
-    see('home')
+    time.sleep(3)
+    home=see('home')
+    if not any(n.get('text')=='待機中' for n in home):
+        shell('input','keyevent','KEYCODE_HOME')
+        home=see('launcher')
+    if not any(n.get('text')=='待機中' for n in home):
+        shell('input','swipe',930,1100,100,1100,350)
+        home=see('launcher2')
+    match(home,'待機中')
     send('sync','up',123000)
     a=see('running')
     match(a,'計測中')

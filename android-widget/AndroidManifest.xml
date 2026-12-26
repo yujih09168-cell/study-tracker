@@ -5,14 +5,14 @@
     <application android:label="@string/title" android:icon="@drawable/studia_icon"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme" android:supportsRtl="true">
-        <activity android:name=".SetupActivity" android:exported="true">
+        <activity android:name=".SetupActivity" android:launchMode="singleTask" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
         <activity android:name=".SyncActivity" android:exported="true"
-            android:noHistory="true" android:excludeFromRecents="true"
+            android:launchMode="singleInstance" android:noHistory="true" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@style/SyncTheme">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
