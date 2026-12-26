@@ -1,4 +1,4 @@
-package com.yujih09168.studia.widget;
+package com.yujih09168.studia.timer;
 
 public final class SnapshotTest {
     static final long T=1700000000000L;

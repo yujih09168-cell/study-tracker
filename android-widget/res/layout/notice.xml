@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="44dp"
+    android:gravity="center_vertical" android:orientation="horizontal">
+    <TextView android:id="@+id/notice_phase" android:layout_width="0dp" android:layout_weight="2"
+        android:layout_height="match_parent" android:gravity="center_vertical"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+        android:fontFamily="sans-serif-medium" android:maxLines="1"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp"/>
+    <FrameLayout android:layout_width="0dp" android:layout_weight="3" android:layout_height="match_parent">
+        <Chronometer android:id="@+id/notice_live" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="end|center_vertical" android:visibility="gone" android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+            android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum" android:includeFontPadding="false"
+            android:textSize="26sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp"/>
+        <TextView android:id="@+id/notice_fixed" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="end|center_vertical" android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+            android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum" android:includeFontPadding="false"
+            android:textSize="26sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp"/>
+    </FrameLayout>
+</LinearLayout>

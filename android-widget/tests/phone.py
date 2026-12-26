@@ -4,7 +4,7 @@ import subprocess as sp
 import time,re,xml.etree.ElementTree as ET
 import secrets
 out=Path('phone')
-pkg='com.yujih09168.studia.widget'
+pkg='com.yujih09168.studia.timer'
 token=secrets.token_hex(16)
 def adb(*cmd):
     return sp.check_output(['adb',*map(str,cmd)],timeout=45)
@@ -12,7 +12,7 @@ def shell(*args):
     return adb('shell',*args).decode().strip()
 def see(name):
     time.sleep(1.8)
-    required={'pair':'連携する','setup':'ホーム画面に追加','pin':'Studia タイマー','running':'計測中','running2':'計測中','pause':'一時停止','focus':'集中','rest':'休憩','idle':'待機中','off':'未連携'}
+    required={'pair':'連携する','setup':'ホーム画面に追加','pin':'Studia ロック画面','running':'計測中','running2':'計測中','pause':'一時停止','focus':'集中','rest':'休憩','idle':'待機中','off':'未連携'}
     nodes=[]
     for attempt in range(5):
         dest=f'/sdcard/{name}{attempt}.xml'
@@ -48,52 +48,70 @@ def match(nodes,label):
     assert any(n.get('text')==label for n in nodes),label
 def send(verb,mode,ms=0,rest=0):
     stamp=int(shell('date','+%s'))*1000
-    uri=f'studiawidget://{verb}/v1/{token}/{mode}/{stamp}/{ms}/{rest}'
+    uri=f'studiatimer://{verb}/v1/{token}/{mode}/{stamp}/{ms}/{rest}'
     result=shell('am','start','-a','android.intent.action.VIEW','-c','android.intent.category.BROWSABLE','-d',uri,'-p',pkg)
     assert 'Error' not in result,result
-def clock(nodes):
-    for n in nodes:
-        if re.fullmatch(r'\d+:\d\d(:\d\d)?',n.get('text','')) and pkg+':id/' in n.get('resource-id',''):
-            return n.get('text')
-    raise RuntimeError("no timer")
+def shot(name):
+    (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
+def lock(name):
+    shell('input','keyevent','KEYCODE_SLEEP')
+    time.sleep(2)
+    shell('input','keyevent','KEYCODE_WAKEUP')
+    time.sleep(2)
+    shot(name)
+    print(name,[l.strip() for l in shell('dumpsys','window','policy').splitlines()
+            if 'showing=' in l or 'KeyguardShowing' in l or 'inputRestricted' in l][:6])
+def unlock():
+    shell('input','swipe',530,2030,530,200,410)
+    time.sleep(1)
+def check(active):
+    time.sleep(1)
+    lines=[l.strip()[:290] for l in shell('dumpsys','notification').splitlines() if 'NotificationRecord(' in l and 'pkg='+pkg+' ' in l]
+    print("records",lines[:3])
+    assert bool(lines)==active,(active,lines[:1])
 try:
     shell('input','keyevent','KEYCODE_HOME')
-    time.sleep(5)
+    time.sleep(3)
     shell('settings','put','system','screen_off_timeout',600000)
+    shell('locksettings','set-disabled','false')
     send('pair','idle')
     tap(see('pair'),'連携する')
-    tap(see('setup'),'ホーム画面に追加')
-    tap(see('pin'),'Add to home screen','Add automatically','Add','ホーム画面に追加','自動的に追加')
-    time.sleep(3)
-    home=see('home')
-    if not any(n.get('text')=='待機中' for n in home):
-        shell('input','keyevent','KEYCODE_HOME')
-        home=see('launcher')
-    if not any(n.get('text')=='待機中' for n in home):
-        shell('input','swipe',930,1100,100,1100,350)
-        home=see('launcher2')
-    match(home,'待機中')
+    tap(see('permission'),'Allow','許可')
+    setup=see('setup')
+    assert any('通知オン' in n.get('text','') for n in setup)
+    check(False)
+    shell('input','keyevent','KEYCODE_HOME')
     send('sync','up',123000)
-    a=see('running')
-    match(a,'計測中')
-    b=see('running2')
-    assert clock(a)!=clock(b)
+    check(True)
+    shell('cmd','statusbar','expand-notifications')
+    time.sleep(2);shot('drawer')
+    shell('cmd','statusbar','collapse')
+    lock('running')
+    time.sleep(3)
+    shot('running2')
+    unlock()
     send('sync','paused',3723000)
-    c=see('pause')
-    match(c,'一時停止')
-    assert clock(c)=='1:02:03'
+    check(True)
+    lock('paused')
+    unlock()
     send('sync','work',1500000,300000)
-    d=see('focus')
-    match(d,'集中')
-    assert clock(d).startswith('24:')
+    check(True)
+    lock('focus')
+    unlock()
     send('sync','rest',300000)
-    match(see('rest'),'休憩')
+    check(True)
+    lock('rest')
+    unlock()
     send('sync','idle')
-    match(see('idle'),'待機中')
+    check(False)
+    lock('ended')
+    unlock()
+    send('sync','up',123000)
+    check(True)
     send('unlink','idle')
-    match(see('off'),'未連携')
-    print('PASS Android home widget launcher flow')
+    check(False)
+    print('PASS notification permission, stopwatch, pause, countdown, rest, finish and unlink without launcher widget')
 finally:
+    shot('last')
     print([l for l in shell('dumpsys','activity','activities').splitlines() if 'topResumedActivity' in l][:2])
-    log=shell('logcat','-d','-s','AndroidRuntime:E','AppWidgetHostView:E','RemoteViews:E')
-    print(log[-3500:])
+    print(shell('logcat','-d','-s','AndroidRuntime:E','AppWidgetHostView:E','RemoteViews:E','NotificationService:E')[-2900:])

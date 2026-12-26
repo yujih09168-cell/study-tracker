@@ -36,5 +36,5 @@ adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb install Studia-Widget-2.1.apk
+adb install android-widget/out/Studia-Widget.apk
 python3 -u android-widget/tests/phone.py

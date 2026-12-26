@@ -1,4 +1,4 @@
-package com.yujih09168.studia.widget;
+package com.yujih09168.studia.timer;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -23,7 +23,7 @@ public final class SyncActivity extends Activity {
     }
     private void handle(Intent intent) {
         Uri uri=intent.getData();
-        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri==null || !"studiawidget".equals(uri.getScheme())
+        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || uri==null || !"studiatimer".equals(uri.getScheme())
             || uri.toString().length()>170 || uri.getQuery()!=null || uri.getFragment()!=null) { finish();return; }
         List<String> p=uri.getPathSegments();
         if (p.size()!=6 || !"v1".equals(p.get(0)) || !p.get(1).matches("[a-f0-9]{32}")) { finish();return; }
@@ -37,11 +37,12 @@ public final class SyncActivity extends Activity {
             boolean replace=!previous.isEmpty()&&!previous.equals(token);
             AlertDialog dialog=new AlertDialog.Builder(this)
                 .setTitle(replace ? "連携先を変更しますか？" : "Studia と連携しますか？")
-                .setMessage("自分で Studia の「連携をオンにする」を押した場合だけ続けてください。\n\nこの端末でタイマーの状態と時間を受け取ります。科目名や勉強記録は受け取りません。")
+                .setMessage("自分で Studia の「連携をオンにする」を押した場合だけ続けてください。\n\n通知を許可すると、ロック画面に時間と計測状態が表示されます。科目や学習履歴は受け取りません。")
                 .setNegativeButton("閉じる",(d,w)->finish())
                 .setOnCancelListener(d->finish())
                 .setPositiveButton("連携する",(d,w)->{
                     if (save(token,wire)) {
+                        store.edit().putBoolean("pair_prompt",true).apply();
                         startActivity(new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
                     }
                     finish();
@@ -60,7 +61,7 @@ public final class SyncActivity extends Activity {
                 if (last==null || s.stamp>=last.stamp) save(token,wire);
             }
         } else if ("sync".equals(command)&&previous.isEmpty()) {
-            Toast.makeText(this,"Studia でウィジェットを再連携してください",Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,"Studia でロック画面の連携をやり直してください",Toast.LENGTH_SHORT).show();
         }
         finish();
         overridePendingTransition(0,0);
