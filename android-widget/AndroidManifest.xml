@@ -1,0 +1,34 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.yujih09168.studia.widget" android:versionCode="1" android:versionName="2.1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-feature android:name="android.software.app_widgets" android:required="true" />
+    <application android:label="@string/title" android:icon="@drawable/studia_icon"
+        android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:theme="@style/AppTheme" android:supportsRtl="true">
+        <activity android:name=".SetupActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".SyncActivity" android:exported="true"
+            android:noHistory="true" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@style/SyncTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="studiawidget" android:host="pair"/>
+                <data android:host="sync"/>
+                <data android:host="unlink"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name=".TimerWidget" android:exported="false" android:label="@string/title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/timer_info"/>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="title">Studia タイマー</string>
+    <string name="about">Studiaの計測時間や、集中・休憩の残り時間を表示します。</string>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#8BEDDE</item>
+        <item name="android:windowBackground">#0B1425</item>
+        <item name="android:statusBarColor">#0B1425</item>
+        <item name="android:navigationBarColor">#0B1425</item>
+    </style>
+    <style name="SyncTheme" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>
